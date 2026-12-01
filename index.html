@@ -1,1669 +1,1394 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="打掃輪值表">
-    <title>三人合租打掃輪值表</title>
-
-    <!-- iPhone 桌面專用圖示（直接讀取同資料夾的 image.JPG） -->
-    <link id="apple-icon" rel="apple-touch-icon" href="image.JPG">
-    <link id="favicon-icon" rel="icon" type="image/jpeg" href="image.JPG">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans TC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                    },
-                    colors: {
-                        ink: '#1E1E1E',
-                        cream: '#FAF9F5',
-                        sunYellow: '#F7C648',
-                        skyBlue: '#5BC2E7',
-                        softCoral: '#F47B7B',
-                        mintGreen: '#4ADE80',
-                        warmTint: '#FFFBEB',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* 高對比黑框、微立體卡片、柔和粉黃與天藍配色 */
-        body {
-            background-color: #F6F6F4;
-            color: #1E1E1E;
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        .neo-card {
-            background: #FFFFFF;
-            border: 2px solid #1E1E1E;
-            border-radius: 1.25rem;
-            box-shadow: 0 3px 0 #1E1E1E;
-        }
-
-        .neo-card-sm {
-            background: #FFFFFF;
-            border: 2px solid #1E1E1E;
-            border-radius: 1rem;
-            box-shadow: 0 2px 0 #1E1E1E;
-        }
-
-        .neo-btn {
-            border: 2px solid #1E1E1E;
-            box-shadow: 0 3px 0 #1E1E1E;
-            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
-        }
-
-        .neo-btn:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 #1E1E1E;
-        }
-
-        .underline-yellow {
-            background: linear-gradient(transparent 58%, #F7C648 58%);
-            padding: 0 3px;
-            border-radius: 2px;
-        }
-
-        .underline-blue {
-            background: linear-gradient(transparent 58%, #4FB3E8 58%);
-            padding: 0 3px;
-            border-radius: 2px;
-        }
-
-        .underline-coral {
-            background: linear-gradient(transparent 58%, #F27878 58%);
-            padding: 0 3px;
-            border-radius: 2px;
-        }
-
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
-        }
-        .animate-shake {
-            animation: shake 0.35s ease-in-out;
-        }
-
-        .donut-segment {
-            transition: stroke-dasharray 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="打掃輪值表">
+<title>三人合租打掃輪值表</title>
+<!-- iPhone 桌面專用圖示（直接讀取同資料夾的 image.JPG） -->
+<link id="apple-icon" rel="apple-touch-icon" href="image.JPG">
+<link id="favicon-icon" rel="icon" type="image/jpeg" href="image.JPG">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Inter & Noto Sans TC -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+theme: {
+extend: {
+fontFamily: {
+sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+},
+colors: {
+ink: '#1E1E1E',
+cream: '#FAF9F5',
+sunYellow: '#F7C648',
+skyBlue: '#5BC2E7',
+softCoral: '#F47B7B',
+mintGreen: '#4ADE80',
+warmTint: '#FFFBEB',
+}
+}
+}
+}
+</script>
+<style>
+/* 高對比黑框、微立體卡片、柔和粉黃與天藍配色 */
+body {
+background-color: #F6F6F4;
+color: #1E1E1E;
+font-family: 'Inter', 'Noto Sans TC', sans-serif;
+-webkit-tap-highlight-color: transparent;
+padding-bottom: env(safe-area-inset-bottom);
+}
+.neo-card {
+background: #FFFFFF;
+border: 2px solid #1E1E1E;
+border-radius: 1.25rem;
+box-shadow: 0 3px 0 #1E1E1E;
+}
+.neo-card-sm {
+background: #FFFFFF;
+border: 2px solid #1E1E1E;
+border-radius: 1rem;
+box-shadow: 0 2px 0 #1E1E1E;
+}
+.neo-btn {
+border: 2px solid #1E1E1E;
+box-shadow: 0 3px 0 #1E1E1E;
+transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+.neo-btn:active {
+transform: translateY(2px);
+box-shadow: 0 1px 0 #1E1E1E;
+}
+.underline-yellow {
+background: linear-gradient(transparent 58%, #F7C648 58%);
+padding: 0 3px;
+border-radius: 2px;
+}
+.underline-blue {
+background: linear-gradient(transparent 58%, #4FB3E8 58%);
+padding: 0 3px;
+border-radius: 2px;
+}
+.underline-coral {
+background: linear-gradient(transparent 58%, #F27878 58%);
+padding: 0 3px;
+border-radius: 2px;
+}
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+20%, 60% { transform: translateX(-6px); }
+40%, 80% { transform: translateX(6px); }
+}
+.animate-shake {
+animation: shake 0.35s ease-in-out;
+}
+.donut-segment {
+transition: stroke-dasharray 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+</style>
 </head>
 <body class="min-h-screen flex justify-center">
-
-    <!-- 主容器：手機滿版、平板/電腦置中卡片視覺 -->
-    <div id="app" class="w-full max-w-md bg-white min-h-screen sm:min-h-[92vh] sm:my-6 sm:rounded-[2rem] sm:border-2 sm:border-ink sm:shadow-[0_6px_0_#1E1E1E] flex flex-col relative overflow-x-hidden">
-
-        <!-- ==================== 1. 三人角色選擇登入畫面 ==================== -->
-        <div id="login-screen" class="flex-1 flex flex-col justify-between p-6 bg-white">
-            <!-- 頂部標題區（連點「不打掃就搗蛋」5 下開啟隱藏管理員） -->
-            <div class="pt-4">
-                <div class="flex items-center justify-between mb-6">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-warmTint border-2 border-ink">
-                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
-                        <span id="cloud-status-text">雲端連線中...</span>
-                    </span>
-                </div>
-
-                <div id="secret-title-trigger" onclick="handleSecretTitleTap()" class="select-none cursor-pointer">
-                    <p class="text-sm font-bold text-gray-500 mb-1" id="login-date-label">載入日期中...</p>
-                    <h1 class="text-4xl font-black tracking-tight text-ink leading-tight mt-1">
-                        <span class="underline-yellow">不打掃就搗蛋</span>🥵
-                    </h1>
-                    <p class="text-xs font-bold text-gray-500 mt-2.5">哈哈哈屁眼派對</p>
-                </div>
-            </div>
-
-            <!-- 三位室友大按鈕區 -->
-            <div class="my-auto py-6 space-y-4" id="roommate-buttons-container">
-                <!-- 由 JS 動態渲染 嫻、綾、茜 三個大按鈕 -->
-            </div>
-        </div>
-
-        <!-- ==================== 2. 主畫面（登入後） ==================== -->
-        <div id="main-screen" class="hidden flex-1 flex flex-col pb-24">
-            <!-- 頂部導覽列 -->
-            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-ink px-4 py-3 flex items-center justify-between">
-                <button onclick="logout()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 border-ink bg-gray-50 hover:bg-gray-100 text-xs font-extrabold active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                    </svg>
-                    回上頁
-                </button>
-
-                <!-- 週次切換器 -->
-                <div class="flex items-center gap-1.5">
-                    <button onclick="changeWeekOffset(-1)" class="w-7 h-7 rounded-lg border-2 border-ink flex items-center justify-center font-black text-xs hover:bg-warmTint active:scale-90">◀</button>
-                    <button onclick="resetWeekOffset()" class="px-2.5 py-1 rounded-lg font-black text-sm tracking-tight flex items-center gap-1" id="header-week-title">
-                        本週輪值
-                    </button>
-                    <button onclick="changeWeekOffset(1)" class="w-7 h-7 rounded-lg border-2 border-ink flex items-center justify-center font-black text-xs hover:bg-warmTint active:scale-90">▶</button>
-                </div>
-
-                <!-- 通知鈴鐺 & 個人設定按鈕 -->
-                <div class="flex items-center gap-1.5">
-                    <button onclick="openReminderModal()" title="每週通知提醒" class="relative w-9 h-9 rounded-xl border-2 border-ink bg-warmTint flex items-center justify-center active:scale-95">
-                        <svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
-                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-softCoral border border-ink"></span>
-                    </button>
-                    <button onclick="openUserSettingsModal()" id="settings-nav-btn" class="px-2.5 h-9 rounded-xl border-2 border-ink bg-sunYellow flex items-center gap-1 text-xs font-black active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        設定
-                    </button>
-                </div>
-            </header>
-
-            <!-- 內容捲動區 -->
-            <main class="px-4 pt-4 space-y-5">
-
-                <!-- 頂部左右數據摘要 -->
-                <div class="flex items-start justify-between px-1">
-                    <div>
-                        <div class="text-xs font-extrabold text-ink flex items-center gap-1">
-                            <span class="underline-yellow">目前登入身分</span>
-                        </div>
-                        <div class="mt-1 flex items-center gap-2">
-                            <span id="current-user-badge" class="text-xl font-black text-ink">嫻</span>
-                            <span id="current-user-zone-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink bg-sunYellow">
-                                負責：廚房
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="text-right">
-                        <div class="text-xs font-extrabold text-ink">
-                            <span class="underline-blue">我的進度</span>
-                        </div>
-                        <div class="mt-1 text-xl font-black text-ink" id="my-progress-text">
-                            0 / 4 項
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 中央甜甜圈總進度儀表板 -->
-                <div class="relative flex flex-col items-center justify-center py-2">
-                    <div class="relative w-52 h-52 flex items-center justify-center">
-                        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                            <circle cx="60" cy="60" r="52" fill="none" stroke="#1E1E1E" stroke-width="2"></circle>
-                            <circle cx="60" cy="60" r="42" fill="none" stroke="#EFECE6" stroke-width="18"></circle>
-                            <circle id="donut-u1" class="donut-segment" cx="60" cy="60" r="42" fill="none" stroke="#F7C948" stroke-width="18" stroke-dasharray="0 264" stroke-dashoffset="0"></circle>
-                            <circle id="donut-u2" class="donut-segment" cx="60" cy="60" r="42" fill="none" stroke="#4FB3E8" stroke-width="18" stroke-dasharray="0 264" stroke-dashoffset="0"></circle>
-                            <circle id="donut-u3" class="donut-segment" cx="60" cy="60" r="42" fill="none" stroke="#F27878" stroke-width="18" stroke-dasharray="0 264" stroke-dashoffset="0"></circle>
-                            <circle cx="60" cy="60" r="33" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></circle>
-                        </svg>
-
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                            <span class="text-lg mb-0.5" id="donut-emoji">🧹</span>
-                            <span class="text-[11px] font-bold text-gray-500">全體本週完成度</span>
-                            <span class="text-2xl font-black text-ink tracking-tight" id="total-percent-text">0%</span>
-                        </div>
-                    </div>
-
-                    <button onclick="openReminderModal()" class="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF9F5] border-2 border-ink text-xs font-extrabold hover:bg-warmTint active:scale-95">
-                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
-                        <span id="reminder-status-pill">每週日 20:00 固定提醒</span>
-                        <span>›</span>
-                    </button>
-                </div>
-
-                <!-- 隱藏管理員專屬橫幅 -->
-                <div id="admin-banner" class="hidden neo-card p-3.5 bg-ink text-white flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-black text-sunYellow">👑 管理員模式已開啟</p>
-                        <p class="text-[11px] text-gray-300 mt-0.5">可設定每週通知時間、增減打掃細項、幫所有人打卡</p>
-                    </div>
-                    <button onclick="openAdminPanelModal()" class="px-3 py-2 rounded-xl bg-sunYellow text-ink font-black text-xs border-2 border-white shrink-0 active:scale-95">
-                        管理後台
-                    </button>
-                </div>
-
-                <!-- 三個區域卡片清單（廚房、浴室、客廳） -->
-                <div id="zones-container" class="space-y-4">
-                </div>
-
-            </main>
-
-            <!-- 底部懸浮操作列 -->
-            <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md px-5 pb-4 pt-3 bg-gradient-to-t from-white via-white/95 to-transparent pointer-events-none flex items-center justify-center gap-4 z-20">
-                <button onclick="scrollToMyZone()" class="pointer-events-auto neo-btn px-5 py-3 rounded-2xl bg-softCoral text-white font-black text-xs flex items-center gap-2">
-                    <span class="text-base leading-none">📷</span>
-                    <span>去拍照打卡</span>
-                </button>
-
-                <button onclick="openScheduleOverviewModal()" class="pointer-events-auto neo-btn px-5 py-3 rounded-2xl bg-skyBlue text-ink font-black text-xs flex items-center gap-2">
-                    <span class="text-base leading-none">📅</span>
-                    <span>輪值總表</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 隱藏的相機拍照 Input -->
-    <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(event)">
-
-    <!-- ==================== 彈窗 1：四位數密碼 / Face ID 解鎖驗證 ==================== -->
-    <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="neo-card w-full max-w-xs p-6 bg-white text-center relative">
-            <button onclick="closePinModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
-            
-            <div id="pin-modal-avatar" class="w-16 h-16 mx-auto rounded-2xl border-2 border-ink bg-sunYellow flex items-center justify-center text-3xl font-black mb-3">
-                嫻
-            </div>
-            <h3 class="text-lg font-black text-ink" id="pin-modal-title">輸入四位數密碼</h3>
-            <p class="text-xs font-bold text-gray-500 mt-1" id="pin-modal-subtitle">請輸入密碼或使用 Face ID 解鎖</p>
-
-            <div id="pin-dots" class="flex justify-center gap-3 my-5">
-                <span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
-                <span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
-                <span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
-                <span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
-            </div>
-
-            <button id="pin-faceid-btn" onclick="triggerFaceIdLogin()" class="hidden w-full mb-4 py-2.5 rounded-xl border-2 border-ink bg-skyBlue/20 hover:bg-skyBlue/30 font-black text-xs flex items-center justify-center gap-2 active:scale-95">
-                <span>👤</span> 使用 Face ID / 指紋快速解鎖
-            </button>
-
-            <div class="grid grid-cols-3 gap-2.5 text-lg font-black">
-                <button onclick="pressPinDigit('1')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">1</button>
-                <button onclick="pressPinDigit('2')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">2</button>
-                <button onclick="pressPinDigit('3')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">3</button>
-                <button onclick="pressPinDigit('4')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">4</button>
-                <button onclick="pressPinDigit('5')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">5</button>
-                <button onclick="pressPinDigit('6')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">6</button>
-                <button onclick="pressPinDigit('7')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">7</button>
-                <button onclick="pressPinDigit('8')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">8</button>
-                <button onclick="pressPinDigit('9')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">9</button>
-                <button onclick="clearPinDigits()" class="neo-btn py-3 rounded-xl bg-gray-100 text-xs">清除</button>
-                <button onclick="pressPinDigit('0')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">0</button>
-                <button onclick="backspacePinDigit()" class="neo-btn py-3 rounded-xl bg-gray-100 text-sm">⌫</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 彈窗 2：個人設定（綽號、四位數密碼、Face ID） ==================== -->
-    <div id="user-settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="neo-card w-full max-w-md rounded-b-none sm:rounded-3xl p-6 bg-white max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b-2 border-ink">
-                <h3 class="text-lg font-black text-ink">⚙️ 個人帳號設定</h3>
-                <button onclick="closeUserSettingsModal()" class="w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
-            </div>
-
-            <div class="mt-4 space-y-5">
-                <div>
-                    <label class="block text-xs font-extrabold text-ink mb-1.5">✨ 暱稱</label>
-                    <input type="text" id="setting-nickname-input" maxlength="8" placeholder="例如：屁眼、嘟嘟嘟" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink font-bold text-sm focus:outline-none focus:bg-warmTint">
-                </div>
-
-                <div class="neo-card-sm p-4 bg-[#FAF9F5]">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-black text-ink">🔒 四位數登入密碼</p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="setting-pin-toggle" onchange="togglePinInputArea()" class="sr-only peer">
-                            <div class="w-11 h-6 bg-gray-300 border-2 border-ink rounded-full peer peer-checked:bg-sunYellow after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-2 after:border-ink after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-                        </label>
-                    </div>
-
-                    <div id="setting-pin-box" class="hidden mt-3 pt-3 border-t border-gray-300">
-                        <label class="block text-xs font-extrabold text-ink mb-1">設定 4 位數字密碼</label>
-                        <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="setting-pin-input" placeholder="請輸入4位數字" class="w-full px-3.5 py-2 rounded-xl border-2 border-ink bg-white font-black text-center tracking-[0.5em] text-base">
-                    </div>
-                </div>
-
-                <div class="neo-card-sm p-4 bg-[#FAF9F5]">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <p class="text-sm font-black text-ink">👤 iPhone Face ID 快速解鎖</p>
-                            <p id="faceid-status-desc" class="text-[11px] font-bold text-gray-500 mt-0.5">點擊右側綁定本機生物辨識</p>
-                        </div>
-                        <button id="register-faceid-btn" onclick="registerFaceIdForUser()" class="shrink-0 px-3 py-2 rounded-xl border-2 border-ink bg-skyBlue text-ink font-black text-xs active:scale-95">
-                            綁定 Face ID
-                        </button>
-                    </div>
-                </div>
-
-                <button onclick="saveUserSettings()" class="w-full neo-btn py-3 rounded-2xl bg-sunYellow text-ink font-black text-base">
-                    儲存個人設定
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 彈窗 3：隱藏管理員後台 ==================== -->
-    <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="neo-card w-full max-w-md rounded-b-none sm:rounded-3xl p-6 bg-white max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b-2 border-ink">
-                <div class="flex items-center gap-2">
-                    <span class="text-xl">👑</span>
-                    <h3 class="text-lg font-black text-ink">隱藏管理員後台</h3>
-                </div>
-                <button onclick="closeAdminPanelModal()" class="w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
-            </div>
-
-            <div class="mt-4 space-y-5">
-                <div class="neo-card-sm p-4 bg-warmTint space-y-3">
-                    <h4 class="text-sm font-black text-ink flex items-center gap-1.5">
-                        🔔 每週固定通知設定
-                    </h4>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-gray-700 mb-1">固定提醒日</label>
-                            <select id="admin-notify-day" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
-                                <option value="1">每週一</option>
-                                <option value="2">每週二</option>
-                                <option value="3">每週三</option>
-                                <option value="4">每週四</option>
-                                <option value="5">每週五</option>
-                                <option value="6">每週六</option>
-                                <option value="0">每週日</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-gray-700 mb-1">提醒時間</label>
-                            <input type="time" id="admin-notify-time" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-gray-700 mb-1">自訂通知提醒內容</label>
-                        <input type="text" id="admin-notify-msg" placeholder="例如：今天晚上記得打掃並拍照打卡喔！" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
-                    </div>
-                </div>
-
-                <div class="neo-card-sm p-4 bg-white space-y-3">
-                    <h4 class="text-sm font-black text-ink">🧹 新增／管理打掃細項</h4>
-                    <div class="flex gap-2">
-                        <select id="admin-new-task-zone" class="px-2.5 py-2 rounded-xl border-2 border-ink bg-gray-50 font-extrabold text-xs shrink-0">
-                            <option value="kitchen">🍳 廚房</option>
-                            <option value="bathroom">🚿 浴室</option>
-                            <option value="living">🛋️ 客廳</option>
-                        </select>
-                        <input type="text" id="admin-new-task-name" placeholder="輸入新細項名稱..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-ink font-bold text-xs">
-                        <button onclick="adminAddTask()" class="px-3 py-2 rounded-xl border-2 border-ink bg-sunYellow font-black text-xs shrink-0 active:scale-95">
-                            新增
-                        </button>
-                    </div>
-
-                    <div id="admin-tasks-list" class="space-y-2.5 pt-2 max-h-48 overflow-y-auto">
-                    </div>
-                </div>
-
-                <div class="neo-card-sm p-4 bg-[#FAF9F5] space-y-3">
-                    <h4 class="text-sm font-black text-ink">⚙️ 輪值起算週與安全設定</h4>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-gray-700 mb-1">第 1 週起始日（週一）</label>
-                            <input type="date" id="admin-start-date" class="w-full px-2.5 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-gray-700 mb-1">管理員密碼（4碼）</label>
-                            <input type="tel" maxlength="4" id="admin-pin-input" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-black text-xs text-center tracking-widest">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="neo-card-sm p-3.5 bg-green-50 border-green-600 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-black text-green-800">☁️ 雲端資料庫已連線 (nocleannolife)</p>
-                        <p class="text-[11px] text-green-700 font-bold">三支手機所有打卡與設定皆自動即時同步</p>
-                    </div>
-                    <span class="text-lg">✅</span>
-                </div>
-
-                <div class="flex gap-2.5 pt-1">
-                    <button onclick="resetCurrentWeekChecks()" class="flex-1 py-3 rounded-2xl border-2 border-ink bg-softCoral/20 text-ink font-black text-xs active:scale-95">
-                        清空本週打卡
-                    </button>
-                    <button onclick="saveAdminSettings()" class="flex-[2] neo-btn py-3 rounded-2xl bg-sunYellow text-ink font-black text-sm">
-                        儲存所有後台設定
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 彈窗 4：每週通知與加入 iPhone 行事曆 ==================== -->
-    <div id="reminder-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="neo-card w-full max-w-sm p-6 bg-white relative">
-            <button onclick="closeReminderModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
-            
-            <div class="w-12 h-12 rounded-2xl border-2 border-ink bg-sunYellow flex items-center justify-center text-2xl mb-3">
-                🔔
-            </div>
-            <h3 class="text-lg font-black text-ink">每週固定打掃提醒</h3>
-            <p class="text-xs font-bold text-gray-500 mt-1">依照管理員設定的固定時間提醒大家打掃</p>
-
-            <div class="neo-card-sm p-4 bg-warmTint my-4 space-y-1.5">
-                <p class="text-xs font-extrabold text-gray-600">固定通知時間：</p>
-                <p class="text-base font-black text-ink" id="reminder-modal-schedule">每週日 20:00</p>
-                <p class="text-xs font-bold text-ink pt-1 border-t border-ink/20" id="reminder-modal-message">
-                    「記得完成本週打掃區域並拍照打卡喔！」
-                </p>
-            </div>
-
-            <div class="space-y-2.5">
-                <button onclick="downloadIphoneCalendarReminder()" class="w-full neo-btn py-3 rounded-2xl bg-skyBlue text-ink font-black text-xs flex items-center justify-center gap-2">
-                    <span>📅</span> 一鍵加入 iPhone 行事曆每週提醒
-                </button>
-                <button onclick="requestBrowserNotification()" class="w-full neo-btn py-2.5 rounded-2xl bg-white text-ink font-extrabold text-xs flex items-center justify-center gap-2">
-                    <span>📲</span> 開啟網頁通知權限（測試通知）
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 彈窗 5：輪值順序總表 ==================== -->
-    <div id="schedule-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="neo-card w-full max-w-sm p-6 bg-white relative">
-            <button onclick="closeScheduleOverviewModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
-            
-            <h3 class="text-lg font-black text-ink mb-1">📅 三人自動輪值總表</h3>
-            <p class="text-xs font-bold text-gray-500 mb-4">每週一自動依序輪替：廚房 → 浴室 → 客廳</p>
-
-            <div id="schedule-preview-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 彈窗 6：打卡照片放大檢視 ==================== -->
-    <div id="photo-lightbox" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closePhotoLightbox()">
-        <div class="neo-card max-w-sm w-full bg-white p-3 space-y-2" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-1">
-                <div>
-                    <p class="text-sm font-black text-ink" id="lightbox-title">廚房 - 檯面</p>
-                    <p class="text-[11px] font-bold text-gray-500" id="lightbox-meta">由 嫻 打卡於 週三 20:15</p>
-                </div>
-                <button onclick="closePhotoLightbox()" class="w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
-            </div>
-            <img id="lightbox-img" src="" alt="打掃打卡照片" class="w-full max-h-[65vh] object-contain rounded-xl border-2 border-ink bg-gray-100">
-            <div id="lightbox-actions" class="pt-1 flex justify-end">
-            </div>
-        </div>
-    </div>
-
-    <!-- 底部 Toast 訊息提示 -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
-        <div id="toast-inner" class="px-4 py-2.5 rounded-2xl border-2 border-ink bg-ink text-white text-xs font-black shadow-lg whitespace-nowrap">
-            提示訊息
-        </div>
-    </div>
-
-    <!-- ==================== Firebase Firestore 即時同步 & 核心邏輯 ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-        // 妳的 Firebase 專案設定 (nocleannolife)
-        const firebaseConfig = {
-            apiKey: "AIzaSyCufOh9uMVSEo9qJoxtXZ9UczmslTDkEmo",
-            authDomain: "nocleannolife.firebaseapp.com",
-            projectId: "nocleannolife",
-            storageBucket: "nocleannolife.firebasestorage.app",
-            messagingSenderId: "387560881650",
-            appId: "1:387560881650:web:a34bffd0335b4f0f173f6b"
-        };
-
-        const firebaseApp = initializeApp(firebaseConfig);
-        const db = getFirestore(firebaseApp);
-        const STATE_DOC_REF = doc(db, "cleaning_app", "shared_state");
-
-        const ZONES_META = [
-            { id: 'kitchen', name: '廚房', icon: '🍳', colorClass: 'bg-sunYellow', underline: 'underline-yellow' },
-            { id: 'bathroom', name: '浴室', icon: '🚿', colorClass: 'bg-skyBlue', underline: 'underline-blue' },
-            { id: 'living', name: '客廳', icon: '🛋️', colorClass: 'bg-softCoral', underline: 'underline-coral' }
-        ];
-
-        const DAY_NAMES = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-
-        function getCurrentMondayISO() {
-            const now = new Date();
-            const day = now.getDay();
-            const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-            const monday = new Date(now.setDate(diff));
-            return monday.toISOString().split('T')[0];
-        }
-
-        const DEFAULT_STATE = {
-            users: {
-                u1: { id: 'u1', baseName: '嫻', nickname: '', pin: '', usePin: false, faceIdCredId: '', color: '#F7C648', emoji: '🌼' },
-                u2: { id: 'u2', baseName: '綾', nickname: '', pin: '', usePin: false, faceIdCredId: '', color: '#5BC2E7', emoji: '🐬' },
-                u3: { id: 'u3', baseName: '茜', nickname: '', pin: '', usePin: false, faceIdCredId: '', color: '#F47B7B', emoji: '🍑' }
-            },
-            tasks: {
-                kitchen: [
-                    { id: 'k1', name: '檯面' },
-                    { id: 'k2', name: '地板' },
-                    { id: 'k3', name: '洗垃圾桶' },
-                    { id: 'k4', name: '桌面' }
-                ],
-                bathroom: [
-                    { id: 'b1', name: '地板' },
-                    { id: 'b2', name: '馬桶' },
-                    { id: 'b3', name: '水溝' },
-                    { id: 'b4', name: '洗手台' },
-                    { id: 'b5', name: '垃圾桶' }
-                ],
-                living: [
-                    { id: 'l1', name: '沙發' },
-                    { id: 'l2', name: '地毯' },
-                    { id: 'l3', name: '地板' },
-                    { id: 'l4', name: '垃圾桶' },
-                    { id: 'l5', name: '桌面' },
-                    { id: 'l6', name: '裝水' }
-                ]
-            },
-            checkIns: {},
-            admin: {
-                pin: '0000',
-                startDate: getCurrentMondayISO(),
-                notifyDay: '0',
-                notifyTime: '20:00',
-                notifyMessage: '今天是固定打掃日！記得完成自己區域並拍照打卡喔 ✨'
-            }
-        };
-
-        let appState = loadLocalState();
-        let localPhotoCache = loadLocalPhotoCache();
-        let currentUserId = null;
-        let weekOffset = 0;
-        let pendingTaskForPhoto = null;
-        let secretTapCount = 0;
-        let secretTapTimer = null;
-
-        let pinModalTarget = null;
-        let currentPinBuffer = '';
-
-        function loadLocalState() {
-            try {
-                const saved = localStorage.getItem('cleaning_duty_app_v4');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    return {
-                        ...DEFAULT_STATE,
-                        ...parsed,
-                        users: { ...DEFAULT_STATE.users, ...(parsed.users || {}) },
-                        tasks: { ...DEFAULT_STATE.tasks, ...(parsed.tasks || {}) },
-                        admin: { ...DEFAULT_STATE.admin, ...(parsed.admin || {}) },
-                        checkIns: parsed.checkIns || {}
-                    };
-                }
-            } catch (e) {
-                console.error('讀取本機快取失敗:', e);
-            }
-            return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        }
-
-        function loadLocalPhotoCache() {
-            try {
-                const savedPhotos = localStorage.getItem('cleaning_duty_photos_cache');
-                if (savedPhotos) {
-                    return JSON.parse(savedPhotos);
-                }
-            } catch (e) {
-                console.error('讀取照片快取失敗:', e);
-            }
-            return {};
-        }
-
-        function saveLocalPhotoCache() {
-            try {
-                localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
-            } catch (e) {
-                console.warn('本機照片快取超出容量，清理較舊照片:', e);
-                // 保留最近 30 張照片
-                const keys = Object.keys(localPhotoCache);
-                if (keys.length > 30) {
-                    for (let i = 0; i < keys.length - 30; i++) {
-                        delete localPhotoCache[keys[i]];
-                    }
-                    localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
-                }
-            }
-        }
-
-        async function saveState() {
-            try {
-                const lightState = {
-                    ...appState,
-                    checkIns: JSON.parse(JSON.stringify(appState.checkIns))
-                };
-                // 雲端不帶入巨大圖片字串，避免超過 Firestore 限制
-                Object.keys(lightState.checkIns).forEach(wKey => {
-                    const wMap = lightState.checkIns[wKey];
-                    Object.keys(wMap).forEach(tId => {
-                        if (wMap[tId] && wMap[tId].photo) {
-                            wMap[tId].photo = null;
-                        }
-                    });
-                });
-                localStorage.setItem('cleaning_duty_app_v4', JSON.stringify(lightState));
-            } catch (e) {
-                console.warn('本機快取略過:', e);
-            }
-
-            try {
-                const cloudPayload = JSON.parse(JSON.stringify(appState));
-                Object.keys(cloudPayload.checkIns).forEach(wKey => {
-                    const wMap = cloudPayload.checkIns[wKey];
-                    Object.keys(wMap).forEach(tId => {
-                        if (wMap[tId] && wMap[tId].photo) {
-                            wMap[tId].photo = null;
-                        }
-                    });
-                });
-                await setDoc(STATE_DOC_REF, cloudPayload);
-            } catch (e) {
-                console.error('同步到 Firebase 失敗:', e);
-            }
-        }
-
-        function initFirebaseRealtimeListener() {
-            const dot = document.getElementById('cloud-status-dot');
-            const text = document.getElementById('cloud-status-text');
-
-            try {
-                onSnapshot(STATE_DOC_REF, async (docSnap) => {
-                    if (dot && text) {
-                        dot.className = 'w-2 h-2 rounded-full bg-green-500';
-                        text.textContent = '三機雲端即時同步中';
-                    }
-
-                    if (docSnap.exists()) {
-                        const remote = docSnap.data();
-                        // 保留目前瀏覽器在地端的照片快取
-                        const existingCheckIns = appState.checkIns || {};
-                        
-                        appState = {
-                            ...DEFAULT_STATE,
-                            ...remote,
-                            users: { ...DEFAULT_STATE.users, ...(remote.users || {}) },
-                            tasks: { ...DEFAULT_STATE.tasks, ...(remote.tasks || {}) },
-                            admin: { ...DEFAULT_STATE.admin, ...(remote.admin || {}) },
-                            checkIns: remote.checkIns || {}
-                        };
-
-                        // 將地端照片資料復原回 checkIns
-                        Object.keys(appState.checkIns).forEach(wKey => {
-                            const wMap = appState.checkIns[wKey];
-                            Object.keys(wMap).forEach(tId => {
-                                const item = wMap[tId];
-                                if (item && item.photoId) {
-                                    if (localPhotoCache[item.photoId]) {
-                                        item.photo = localPhotoCache[item.photoId];
-                                    } else if (existingCheckIns[wKey] && existingCheckIns[wKey][tId] && existingCheckIns[wKey][tId].photo) {
-                                        item.photo = existingCheckIns[wKey][tId].photo;
-                                        localPhotoCache[item.photoId] = item.photo;
-                                    }
-                                } else if (item && item.photo) {
-                                    // 舊版直接存 photo
-                                    const dummyId = `legacy_${Math.random()}`;
-                                    item.photoId = dummyId;
-                                    localPhotoCache[dummyId] = item.photo;
-                                }
-                            });
-                        });
-                        saveLocalPhotoCache();
-
-                        renderLoginButtons();
-                        if (currentUserId) {
-                            renderMainDashboard();
-                        }
-                    } else {
-                        await saveState();
-                    }
-                }, (error) => {
-                    console.error('Firebase 監聽錯誤:', error);
-                    if (dot && text) {
-                        dot.className = 'w-2 h-2 rounded-full bg-red-500';
-                        if (error.code === 'permission-denied') {
-                            text.textContent = '權限被拒（請檢查 Firebase 規則）';
-                        } else {
-                            text.textContent = '雲端連線失敗（請檢查網路）';
-                        }
-                    }
-                });
-            } catch (err) {
-                console.error('Firebase 初始化失敗:', err);
-                if (dot && text) {
-                    dot.className = 'w-2 h-2 rounded-full bg-red-500';
-                    text.textContent = '雲端初始化失敗';
-                }
-            }
-        }
-
-        // ==================== 輪值週次與排班邏輯 ====================
-        function getTargetWeekInfo(offset = 0) {
-            const now = new Date();
-            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset * 7);
-            const day = target.getDay();
-            const diffToMonday = target.getDate() - day + (day === 0 ? -6 : 1);
-            const monday = new Date(target.getFullYear(), target.getMonth(), diffToMonday);
-            const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-
-            const weekKey = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-            const dateRangeLabel = `${monday.getMonth() + 1}/${monday.getDate()} ~ ${sunday.getMonth() + 1}/${sunday.getDate()}`;
-
-            const startParts = (appState.admin.startDate || getCurrentMondayISO()).split('-').map(Number);
-            const startMonday = new Date(startParts[0], startParts[1] - 1, startParts[2]);
-            const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-            const rawWeeksDiff = Math.round((monday.getTime() - startMonday.getTime()) / msPerWeek);
-            const rotationIndex = ((rawWeeksDiff % 3) + 3) % 3;
-
-            return { weekKey, dateRangeLabel, rotationIndex };
-        }
-
-        function getZoneAssignments(rotationIndex) {
-            const patterns = [
-                { bathroom: 'u1', living: 'u2', kitchen: 'u3' },
-                { living: 'u1', kitchen: 'u2', bathroom: 'u3' },
-                { kitchen: 'u1', bathroom: 'u2', living: 'u3' }
-            ];
-            return patterns[rotationIndex] || patterns[0];
-        }
-
-        function getUserDisplayName(uid) {
-            if (uid === 'admin') return '👑 管理員';
-            const u = appState.users[uid];
-            if (!u) return '未知';
-            return u.nickname && u.nickname.trim() ? `${u.baseName}（${u.nickname.trim()}）` : u.baseName;
-        }
-
-        // ==================== 登入畫面與密碼 / Face ID 驗證 ====================
-        function renderLoginButtons() {
-            const now = new Date();
-            const dateLabel = document.getElementById('login-date-label');
-            if (dateLabel) {
-                dateLabel.textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 ${DAY_NAMES[now.getDay()]}`;
-            }
-
-            const container = document.getElementById('roommate-buttons-container');
-            if (!container) return;
-            container.innerHTML = '';
-
-            const weekInfo = getTargetWeekInfo(0);
-            const assign = getZoneAssignments(weekInfo.rotationIndex);
-
-            ['u1', 'u2', 'u3'].forEach((uid) => {
-                const u = appState.users[uid];
-                const myZoneId = Object.keys(assign).find(z => assign[z] === uid);
-                const zoneMeta = ZONES_META.find(z => z.id === myZoneId);
-                const hasLock = u.usePin || u.faceIdCredId;
-
-                const btn = document.createElement('button');
-                btn.onclick = () => attemptUserLogin(uid);
-                btn.className = 'w-full neo-btn p-4 rounded-2xl bg-white hover:bg-warmTint flex items-center justify-between text-left group';
-                btn.innerHTML = `
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-14 h-14 rounded-2xl border-2 border-ink flex items-center justify-center text-2xl font-black shrink-0" style="background-color: ${u.color}">
-                            ${u.baseName}
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-lg font-black text-ink">${getUserDisplayName(uid)}</span>
-                                ${hasLock ? '<span class="text-xs px-1.5 py-0.5 rounded-md bg-gray-100 border border-ink font-extrabold">🔒</span>' : ''}
-                            </div>
-                            <p class="text-xs font-extrabold text-gray-600 mt-1">
-                                本週負責：<span class="${zoneMeta.underline} text-ink">${zoneMeta.icon} ${zoneMeta.name}</span>
-                            </p>
-                        </div>
-                    </div>
-                    <span class="w-9 h-9 rounded-xl border-2 border-ink bg-gray-50 group-hover:bg-sunYellow flex items-center justify-center font-black text-sm transition-colors">
-                        →
-                    </span>
-                `;
-                container.appendChild(btn);
-            });
-        }
-
-        window.handleSecretTitleTap = function() {
-            secretTapCount++;
-            clearTimeout(secretTapTimer);
-            secretTapTimer = setTimeout(() => {
-                secretTapCount = 0;
-            }, 1800);
-
-            if (secretTapCount >= 5) {
-                secretTapCount = 0;
-                openPinModalForTarget('admin');
-            }
-        };
-
-        window.attemptUserLogin = function(uid) {
-            const u = appState.users[uid];
-            if (u.usePin || u.faceIdCredId) {
-                openPinModalForTarget(uid);
-            } else {
-                completeLogin(uid);
-            }
-        };
-
-        function completeLogin(uid) {
-            currentUserId = uid;
-            weekOffset = 0;
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('main-screen').classList.remove('hidden');
-
-            const adminBanner = document.getElementById('admin-banner');
-            const settingsNavBtn = document.getElementById('settings-nav-btn');
-            if (uid === 'admin') {
-                adminBanner.classList.remove('hidden');
-                settingsNavBtn.classList.add('hidden');
-            } else {
-                adminBanner.classList.add('hidden');
-                settingsNavBtn.classList.remove('hidden');
-            }
-
-            renderMainDashboard();
-        }
-
-        window.logout = function() {
-            currentUserId = null;
-            document.getElementById('main-screen').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            renderLoginButtons();
-        };
-
-        function openPinModalForTarget(target) {
-            pinModalTarget = target;
-            currentPinBuffer = '';
-            updatePinDotsUI();
-
-            const avatar = document.getElementById('pin-modal-avatar');
-            const title = document.getElementById('pin-modal-title');
-            const subtitle = document.getElementById('pin-modal-subtitle');
-            const faceIdBtn = document.getElementById('pin-faceid-btn');
-
-            if (target === 'admin') {
-                avatar.textContent = '👑';
-                avatar.style.backgroundColor = '#F7C648';
-                title.textContent = '管理員安全驗證';
-                subtitle.textContent = '請輸入 4 位數管理員密碼（預設 0000）';
-                faceIdBtn.classList.add('hidden');
-            } else {
-                const u = appState.users[target];
-                avatar.textContent = u.baseName;
-                avatar.style.backgroundColor = u.color;
-                title.textContent = `${getUserDisplayName(target)} 身分驗證`;
-                subtitle.textContent = u.usePin ? '請輸入 4 位數密碼或使用 Face ID' : '請點擊下方使用 Face ID 解鎖';
-                if (u.faceIdCredId) {
-                    faceIdBtn.classList.remove('hidden');
-                } else {
-                    faceIdBtn.classList.add('hidden');
-                }
-            }
-
-            document.getElementById('pin-modal').classList.remove('hidden');
-        }
-
-        window.closePinModal = function() {
-            document.getElementById('pin-modal').classList.add('hidden');
-            currentPinBuffer = '';
-        };
-
-        window.pressPinDigit = function(digit) {
-            if (currentPinBuffer.length >= 4) return;
-            currentPinBuffer += digit;
-            updatePinDotsUI();
-
-            if (currentPinBuffer.length === 4) {
-                setTimeout(() => verifyPinBuffer(), 120);
-            }
-        };
-
-        window.backspacePinDigit = function() {
-            currentPinBuffer = currentPinBuffer.slice(0, -1);
-            updatePinDotsUI();
-        };
-
-        window.clearPinDigits = function() {
-            currentPinBuffer = '';
-            updatePinDotsUI();
-        };
-
-        function updatePinDotsUI() {
-            const dots = document.querySelectorAll('#pin-dots span');
-            dots.forEach((dot, idx) => {
-                if (idx < currentPinBuffer.length) {
-                    dot.classList.remove('bg-white');
-                    dot.classList.add('bg-ink');
-                } else {
-                    dot.classList.remove('bg-ink');
-                    dot.classList.add('bg-white');
-                }
-            });
-        }
-
-        function verifyPinBuffer() {
-            const expectedPin = pinModalTarget === 'admin'
-                ? appState.admin.pin
-                : appState.users[pinModalTarget].pin;
-
-            if (currentPinBuffer === expectedPin) {
-                const target = pinModalTarget;
-                closePinModal();
-                completeLogin(target);
-            } else {
-                const dotsWrap = document.getElementById('pin-dots');
-                dotsWrap.classList.add('animate-shake');
-                showToast('❌ 密碼錯誤，請重新輸入');
-                setTimeout(() => {
-                    dotsWrap.classList.remove('animate-shake');
-                    currentPinBuffer = '';
-                    updatePinDotsUI();
-                }, 400);
-            }
-        }
-
-        // ==================== Face ID / WebAuthn 生物辨識 ====================
-        function base64ToBuf(b64) {
-            const bin = atob(b64);
-            const arr = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            return arr.buffer;
-        }
-
-        function bufToBase64(buf) {
-            const bytes = new Uint8Array(buf);
-            let str = '';
-            for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
-            return btoa(str);
-        }
-
-        window.registerFaceIdForUser = async function() {
-            if (!window.PublicKeyCredential) {
-                showToast('⚠️ 此瀏覽器不支援 Face ID，請改用四位數密碼');
-                return;
-            }
-            try {
-                const u = appState.users[currentUserId];
-                const challenge = crypto.getRandomValues(new Uint8Array(32));
-                const userIdBytes = new TextEncoder().encode(u.id);
-
-                const cred = await navigator.credentials.create({
-                    publicKey: {
-                        challenge,
-                        rp: { name: '三人合租打掃輪值表' },
-                        user: {
-                            id: userIdBytes,
-                            name: u.baseName,
-                            displayName: getUserDisplayName(u.id)
-                        },
-                        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-                        authenticatorSelection: {
-                            authenticatorAttachment: 'platform',
-                            userVerification: 'required'
-                        },
-                        timeout: 60000
-                    }
-                });
-
-                if (cred) {
-                    u.faceIdCredId = bufToBase64(cred.rawId);
-                    await saveState();
-                    document.getElementById('faceid-status-desc').textContent = '✅ 已成功綁定此裝置的 Face ID';
-                    showToast('👤 Face ID 綁定成功！');
-                }
-            } catch (e) {
-                console.error('Face ID 綁定失敗:', e);
-                showToast('⚠️ 無法啟用 Face ID（請改用四位數密碼）');
-            }
-        };
-
-        window.triggerFaceIdLogin = async function() {
-            const u = appState.users[pinModalTarget];
-            if (!u || !u.faceIdCredId || !window.PublicKeyCredential) {
-                showToast('⚠️ 請使用四位數密碼解鎖');
-                return;
-            }
-            try {
-                const challenge = crypto.getRandomValues(new Uint8Array(32));
-                const assertion = await navigator.credentials.get({
-                    publicKey: {
-                        challenge,
-                        allowCredentials: [{
-                            id: base64ToBuf(u.faceIdCredId),
-                            type: 'public-key'
-                        }],
-                        userVerification: 'required',
-                        timeout: 60000
-                    }
-                });
-                if (assertion) {
-                    const target = pinModalTarget;
-                    closePinModal();
-                    completeLogin(target);
-                }
-            } catch (e) {
-                console.error('Face ID 驗證失敗:', e);
-                showToast('⚠️ Face ID 驗證未通過，請改輸入密碼');
-            }
-        };
-
-        // ==================== 主畫面儀表板與甜甜圈進度環 ====================
-        window.changeWeekOffset = function(delta) {
-            weekOffset += delta;
-            renderMainDashboard();
-        };
-
-        window.resetWeekOffset = function() {
-            weekOffset = 0;
-            renderMainDashboard();
-        };
-
-        function renderMainDashboard() {
-            if (!currentUserId) return;
-
-            const weekInfo = getTargetWeekInfo(weekOffset);
-            const assign = getZoneAssignments(weekInfo.rotationIndex);
-            const weekChecks = appState.checkIns[weekInfo.weekKey] || {};
-
-            const weekTitleEl = document.getElementById('header-week-title');
-            if (weekOffset === 0) {
-                weekTitleEl.textContent = `本週 (${weekInfo.dateRangeLabel})`;
-            } else {
-                const prefix = weekOffset > 0 ? `+${weekOffset}週` : `${weekOffset}週`;
-                weekTitleEl.textContent = `${prefix} (${weekInfo.dateRangeLabel})`;
-            }
-
-            const dayLabel = DAY_NAMES[Number(appState.admin.notifyDay)];
-            document.getElementById('reminder-status-pill').textContent = `每${dayLabel} ${appState.admin.notifyTime} 固定提醒`;
-
-            const userBadge = document.getElementById('current-user-badge');
-            const zonePill = document.getElementById('current-user-zone-pill');
-            const myProgressEl = document.getElementById('my-progress-text');
-
-            let totalTasksCount = 0;
-            let totalDoneCount = 0;
-            const userDoneCounts = { u1: 0, u2: 0, u3: 0 };
-
-            ZONES_META.forEach((zone) => {
-                const ownerId = assign[zone.id];
-                const zTasks = appState.tasks[zone.id] || [];
-                totalTasksCount += zTasks.length;
-
-                zTasks.forEach((task) => {
-                    if (weekChecks[task.id]) {
-                        totalDoneCount++;
-                        userDoneCounts[ownerId] = (userDoneCounts[ownerId] || 0) + 1;
-                    }
-                });
-            });
-
-            if (currentUserId === 'admin') {
-                userBadge.textContent = '👑 管理員';
-                zonePill.textContent = '可管理全區';
-                zonePill.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink bg-sunYellow';
-                myProgressEl.textContent = `${totalDoneCount} / ${totalTasksCount} 項`;
-            } else {
-                userBadge.textContent = getUserDisplayName(currentUserId);
-                const myZoneId = Object.keys(assign).find(z => assign[z] === currentUserId);
-                const myZoneMeta = ZONES_META.find(z => z.id === myZoneId);
-                const myZoneTasks = appState.tasks[myZoneId] || [];
-                const myDone = myZoneTasks.filter(t => weekChecks[t.id]).length;
-
-                zonePill.textContent = `負責：${myZoneMeta.icon} ${myZoneMeta.name}`;
-                zonePill.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink ${myZoneMeta.colorClass}`;
-                myProgressEl.textContent = `${myDone} / ${myZoneTasks.length} 項`;
-            }
-
-            updateDonutChart(totalTasksCount, totalDoneCount, userDoneCounts);
-            renderZoneCards(weekInfo, assign, weekChecks);
-        }
-
-        function updateDonutChart(totalTasks, totalDone, userDoneCounts) {
-            const circumference = 2 * Math.PI * 42; // ~263.89
-            const pct = totalTasks === 0 ? 0 : Math.round((totalDone / totalTasks) * 100);
-
-            document.getElementById('total-percent-text').textContent = `${pct}%`;
-            document.getElementById('donut-emoji').textContent = pct === 100 ? '🎉' : pct >= 50 ? '✨' : '🧹';
-
-            let accumulatedLen = 0;
-            ['u1', 'u2', 'u3'].forEach((uid) => {
-                const seg = document.getElementById(`donut-${uid}`);
-                const done = userDoneCounts[uid] || 0;
-                const segLen = totalTasks === 0 ? 0 : (done / totalTasks) * circumference;
-
-                seg.style.strokeDasharray = `${segLen} ${circumference}`;
-                seg.style.strokeDashoffset = `${-accumulatedLen}`;
-                accumulatedLen += segLen;
-            });
-        }
-
-        function renderZoneCards(weekInfo, assign, weekChecks) {
-            const container = document.getElementById('zones-container');
-            container.innerHTML = '';
-
-            ZONES_META.forEach((zone) => {
-                const ownerId = assign[zone.id];
-                const ownerUser = appState.users[ownerId];
-                const isMyZone = currentUserId === ownerId || currentUserId === 'admin';
-                const zTasks = appState.tasks[zone.id] || [];
-                const doneCount = zTasks.filter(t => weekChecks[t.id]).length;
-                const isAllDone = zTasks.length > 0 && doneCount === zTasks.length;
-
-                const card = document.createElement('section');
-                card.id = `zone-card-${zone.id}`;
-                card.className = `neo-card p-4 transition-all ${isMyZone && currentUserId !== 'admin' ? 'ring-4 ring-sunYellow/40' : ''}`;
-
-                card.innerHTML = `
-                    <div class="flex items-center justify-between pb-3 border-b-2 border-ink">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-10 h-10 rounded-xl border-2 border-ink ${zone.colorClass} flex items-center justify-center text-xl">
-                                ${zone.icon}
-                            </span>
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <h2 class="text-base font-black text-ink">${zone.name}</h2>
-                                    ${isAllDone ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-mintGreen border border-ink">已完成 ✓</span>' : ''}
-                                </div>
-                                <p class="text-xs font-bold text-gray-600 mt-0.5">
-                                    負責人：<span class="font-black text-ink">${getUserDisplayName(ownerId)}</span>
-                                </p>
-                            </div>
-                        </div>
-                        <span class="text-xs font-black px-2.5 py-1 rounded-xl border-2 border-ink bg-[#FAF9F5]">
-                            ${doneCount} / ${zTasks.length}
-                        </span>
-                    </div>
-
-                    <div class="mt-3 space-y-2.5">
-                        ${zTasks.map((task) => {
-                            const record = weekChecks[task.id];
-                            if (record) {
-                                const photoData = record.photo || localPhotoCache[record.photoId];
-                                return `
-                                    <div class="p-2.5 rounded-xl border-2 border-ink bg-[#FAF9F5] flex items-center justify-between gap-2.5">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <span class="w-6 h-6 rounded-lg border-2 border-ink bg-mintGreen flex items-center justify-center text-xs font-black shrink-0">✓</span>
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-black text-ink truncate">${task.name}</p>
-                                                <p class="text-[10px] font-bold text-gray-500 truncate">
-                                                    ${record.byName} 打卡 · ${record.timeLabel}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <button onclick="openPhotoLightbox('${zone.id}', '${task.id}')" class="shrink-0 flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-xl border-2 border-ink bg-white hover:bg-warmTint active:scale-95">
-                                            <img src="${photoData || ''}" alt="${task.name}" class="w-8 h-8 rounded-lg object-cover border border-ink" onerror="this.src='https://placehold.co/100x100/F7C648/1E1E1E?text=Photo'">
-                                            <span class="text-[11px] font-black text-ink">看照片</span>
-                                        </button>
-                                    </div>
-                                `;
-                            } else {
-                                return `
-                                    <div class="p-2.5 rounded-xl border-2 border-ink bg-white flex items-center justify-between gap-2.5">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <span class="w-6 h-6 rounded-lg border-2 border-ink bg-gray-100 flex items-center justify-center text-xs font-black text-gray-400 shrink-0">○</span>
-                                            <p class="text-sm font-black text-ink truncate">${task.name}</p>
-                                        </div>
-                                        ${isMyZone ? `
-                                            <button onclick="triggerTaskPhotoCheckIn('${zone.id}', '${task.id}')" class="shrink-0 px-3 py-1.5 rounded-xl border-2 border-ink ${zone.colorClass} text-ink font-black text-xs flex items-center gap-1 active:scale-95">
-                                                <span>📷</span> 拍照打卡
-                                            </button>
-                                        ` : `
-                                            <span class="shrink-0 text-[11px] font-bold text-gray-400 px-2.5 py-1 rounded-lg bg-gray-100">
-                                                待 ${ownerUser.baseName} 完成
-                                            </span>
-                                        `}
-                                    </div>
-                                `;
-                            }
-                        }).join('')}
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        window.scrollToMyZone = function() {
-            if (!currentUserId || currentUserId === 'admin') {
-                showToast('請直接在下方各區點擊「📷 拍照打卡」');
-                return;
-            }
-            const weekInfo = getTargetWeekInfo(weekOffset);
-            const assign = getZoneAssignments(weekInfo.rotationIndex);
-            const myZoneId = Object.keys(assign).find(z => assign[z] === currentUserId);
-            const el = document.getElementById(`zone-card-${myZoneId}`);
-            if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        };
-
-        // ==================== 拍照壓縮與即時打卡寫入（本機極速快取，無限張數） ====================
-        window.triggerTaskPhotoCheckIn = function(zoneId, taskId) {
-            pendingTaskForPhoto = { zoneId, taskId };
-            const input = document.getElementById('camera-input');
-            input.value = '';
-            input.click();
-        };
-
-        window.handlePhotoSelected = async function(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file || !pendingTaskForPhoto) return;
-
-            const { zoneId, taskId } = pendingTaskForPhoto;
-            pendingTaskForPhoto = null;
-
-            showToast('📸 正在處理並快取照片...');
-
-            try {
-                const compressedDataUrl = await compressImageToDataUrl(file, 280, 0.4);
-                const weekInfo = getTargetWeekInfo(weekOffset);
-                if (!appState.checkIns[weekInfo.weekKey]) {
-                    appState.checkIns[weekInfo.weekKey] = {};
-                }
-
-                const now = new Date();
-                const timeLabel = `${DAY_NAMES[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                const photoId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
-
-                // 確保同時存入記憶體與快取
-                localPhotoCache[photoId] = compressedDataUrl;
-                saveLocalPhotoCache();
-
-                appState.checkIns[weekInfo.weekKey][taskId] = {
-                    photoId: photoId,
-                    photo: compressedDataUrl,
-                    byUserId: currentUserId,
-                    byName: getUserDisplayName(currentUserId),
-                    timeLabel
-                };
-
-                // 立即更新畫面上渲染
-                renderMainDashboard();
-                await saveState();
-                showToast('✅ 拍照打卡成功！');
-            } catch (err) {
-                console.error('拍照處理失敗:', err);
-                showToast('⚠️ 照片處理失敗，請再試一次');
-            }
-        };
-
-        function compressImageToDataUrl(file, maxWidth = 280, quality = 0.4) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        // ==================== 照片放大檢視 & 取消打卡 ====================
-        window.openPhotoLightbox = function(zoneId, taskId) {
-            const weekInfo = getTargetWeekInfo(weekOffset);
-            const weekChecks = appState.checkIns[weekInfo.weekKey] || {};
-            const record = weekChecks[taskId];
-            if (!record) return;
-
-            const photoData = record.photo || localPhotoCache[record.photoId];
-            const zoneMeta = ZONES_META.find(z => z.id === zoneId);
-            const task = (appState.tasks[zoneId] || []).find(t => t.id === taskId);
-
-            document.getElementById('lightbox-title').textContent = `${zoneMeta ? zoneMeta.name : ''} - ${task ? task.name : ''}`;
-            document.getElementById('lightbox-meta').textContent = `由 ${record.byName} 打卡於 ${record.timeLabel}`;
-            document.getElementById('lightbox-img').src = photoData || '';
-
-            const actionsEl = document.getElementById('lightbox-actions');
-            const canDelete = currentUserId === 'admin' || currentUserId === record.byUserId;
-            if (canDelete) {
-                actionsEl.innerHTML = `
-                    <button onclick="deleteCheckInRecord('${taskId}')" class="px-3.5 py-2 rounded-xl border-2 border-ink bg-softCoral text-white font-black text-xs active:scale-95">
-                        🗑️ 刪除照片並取消打卡
-                    </button>
-                `;
-            } else {
-                actionsEl.innerHTML = '';
-            }
-
-            document.getElementById('photo-lightbox').classList.remove('hidden');
-        };
-
-        window.closePhotoLightbox = function() {
-            document.getElementById('photo-lightbox').classList.add('hidden');
-        };
-
-        window.deleteCheckInRecord = async function(taskId) {
-            const weekInfo = getTargetWeekInfo(weekOffset);
-            if (appState.checkIns[weekInfo.weekKey]) {
-                delete appState.checkIns[weekInfo.weekKey][taskId];
-            }
-            closePhotoLightbox();
-            renderMainDashboard();
-            await saveState();
-            showToast('🗑️ 已取消該項打卡');
-        };
-
-        // ==================== 個人設定彈窗 ====================
-        window.openUserSettingsModal = function() {
-            if (!currentUserId || currentUserId === 'admin') return;
-            const u = appState.users[currentUserId];
-
-            document.getElementById('setting-nickname-input').value = u.nickname || '';
-            document.getElementById('setting-pin-toggle').checked = !!u.usePin;
-            document.getElementById('setting-pin-input').value = u.pin || '';
-            togglePinInputArea();
-
-            const faceDesc = document.getElementById('faceid-status-desc');
-            faceDesc.textContent = u.faceIdCredId
-                ? '✅ 已綁定此手機的 Face ID 解鎖'
-                : '點擊右側綁定本機生物辨識';
-
-            document.getElementById('user-settings-modal').classList.remove('hidden');
-        };
-
-        window.closeUserSettingsModal = function() {
-            document.getElementById('user-settings-modal').classList.add('hidden');
-        };
-
-        window.togglePinInputArea = function() {
-            const checked = document.getElementById('setting-pin-toggle').checked;
-            const box = document.getElementById('setting-pin-box');
-            if (checked) {
-                box.classList.remove('hidden');
-            } else {
-                box.classList.add('hidden');
-            }
-        };
-
-        window.saveUserSettings = async function() {
-            if (!currentUserId || currentUserId === 'admin') return;
-            const u = appState.users[currentUserId];
-
-            const usePin = document.getElementById('setting-pin-toggle').checked;
-            const pinVal = document.getElementById('setting-pin-input').value.trim();
-
-            if (usePin && !/^\d{4}$/.test(pinVal)) {
-                showToast('⚠️ 四位數密碼必須輸入 4 個數字');
-                return;
-            }
-
-            u.nickname = document.getElementById('setting-nickname-input').value.trim();
-            u.usePin = usePin;
-            u.pin = usePin ? pinVal : '';
-
-            await saveState();
-            closeUserSettingsModal();
-            renderMainDashboard();
-            showToast('✅ 個人設定已儲存！');
-        };
-
-        // ==================== 管理員後台彈窗 ====================
-        window.openAdminPanelModal = function() {
-            document.getElementById('admin-notify-day').value = appState.admin.notifyDay;
-            document.getElementById('admin-notify-time').value = appState.admin.notifyTime;
-            document.getElementById('admin-notify-msg').value = appState.admin.notifyMessage;
-            document.getElementById('admin-start-date').value = appState.admin.startDate;
-            document.getElementById('admin-pin-input').value = appState.admin.pin;
-
-            renderAdminTasksList();
-            document.getElementById('admin-panel-modal').classList.remove('hidden');
-        };
-
-        window.closeAdminPanelModal = function() {
-            document.getElementById('admin-panel-modal').classList.add('hidden');
-        };
-
-        function renderAdminTasksList() {
-            const container = document.getElementById('admin-tasks-list');
-            container.innerHTML = '';
-
-            ZONES_META.forEach((zone) => {
-                const zTasks = appState.tasks[zone.id] || [];
-                const groupDiv = document.createElement('div');
-                groupDiv.className = 'p-2.5 rounded-xl bg-gray-50 border border-gray-200';
-                groupDiv.innerHTML = `
-                    <p class="text-xs font-black text-ink mb-1.5">${zone.icon} ${zone.name}（${zTasks.length} 項）</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${zTasks.map(t => `
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-ink text-xs font-bold">
-                                ${t.name}
-                                <button onclick="adminRemoveTask('${zone.id}', '${t.id}')" class="text-red-500 font-black ml-1 hover:scale-110">✕</button>
-                            </span>
-                        `).join('')}
-                    </div>
-                `;
-                container.appendChild(groupDiv);
-            });
-        }
-
-        window.adminAddTask = async function() {
-            const zoneId = document.getElementById('admin-new-task-zone').value;
-            const input = document.getElementById('admin-new-task-name');
-            const name = input.value.trim();
-            if (!name) {
-                showToast('請輸入細項名稱');
-                return;
-            }
-            const newId = `${zoneId[0]}_${Date.now()}`;
-            appState.tasks[zoneId].push({ id: newId, name });
-            input.value = '';
-            await saveState();
-            renderAdminTasksList();
-            renderMainDashboard();
-            showToast(`✅ 已新增「${name}」並同步`);
-        };
-
-        window.adminRemoveTask = async function(zoneId, taskId) {
-            if (appState.tasks[zoneId].length <= 1) {
-                showToast('⚠️ 每個區域至少要保留 1 個打掃細項');
-                return;
-            }
-            appState.tasks[zoneId] = appState.tasks[zoneId].filter(t => t.id !== taskId);
-            await saveState();
-            renderAdminTasksList();
-            renderMainDashboard();
-            showToast('🗑️ 已移除該細項');
-        };
-
-        window.resetCurrentWeekChecks = async function() {
-            const weekInfo = getTargetWeekInfo(weekOffset);
-            appState.checkIns[weekInfo.weekKey] = {};
-            await saveState();
-            renderMainDashboard();
-            showToast('🔄 已清空本週所有打卡紀錄');
-        };
-
-        window.saveAdminSettings = async function() {
-            const newPin = document.getElementById('admin-pin-input').value.trim();
-            if (!/^\d{4}$/.test(newPin)) {
-                showToast('⚠️ 管理員密碼必須是 4 位數字');
-                return;
-            }
-
-            appState.admin.notifyDay = document.getElementById('admin-notify-day').value;
-            appState.admin.notifyTime = document.getElementById('admin-notify-time').value || '20:00';
-            appState.admin.notifyMessage = document.getElementById('admin-notify-msg').value.trim() || '記得完成本週打掃並拍照打卡！';
-            appState.admin.startDate = document.getElementById('admin-start-date').value || getCurrentMondayISO();
-            appState.admin.pin = newPin;
-
-            await saveState();
-            closeAdminPanelModal();
-            renderMainDashboard();
-            showToast('👑 管理員設定已全部儲存並同步！');
-        };
-
-        // ==================== 提醒與行事曆彈窗 ====================
-        window.openReminderModal = function() {
-            const dayLabel = DAY_NAMES[Number(appState.admin.notifyDay)];
-            document.getElementById('reminder-modal-schedule').textContent =
-                `每${dayLabel} ${appState.admin.notifyTime}`;
-            document.getElementById('reminder-modal-message').textContent =
-                `「${appState.admin.notifyMessage}」`;
-            document.getElementById('reminder-modal').classList.remove('hidden');
-        };
-
-        window.closeReminderModal = function() {
-            document.getElementById('reminder-modal').classList.add('hidden');
-        };
-
-        window.downloadIphoneCalendarReminder = function() {
-            const targetDay = Number(appState.admin.notifyDay);
-            const icsDays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-            const [hh, mm] = (appState.admin.notifyTime || '20:00').split(':');
-
-            const now = new Date();
-            const diff = (targetDay - now.getDay() + 7) % 7;
-            const nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
-            const y = nextDate.getFullYear();
-            const m = String(nextDate.getMonth() + 1).padStart(2, '0');
-            const d = String(nextDate.getDate()).padStart(2, '0');
-            const dtStart = `${y}${m}${d}T${hh}${mm}00`;
-
-            const icsContent = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//ThreeRoommatesCleaning//ZH',
-                'BEGIN:VEVENT',
-                `DTSTART:${dtStart}`,
-                `RRULE:FREQ=WEEKLY;BYDAY=${icsDays[targetDay]}`,
-                'SUMMARY:🧹 三人合租打掃拍照打卡時間！',
-                `DESCRIPTION:${appState.admin.notifyMessage}`,
-                'BEGIN:VALARM',
-                'TRIGGER:-PT0M',
-                'ACTION:DISPLAY',
-                `DESCRIPTION:${appState.admin.notifyMessage}`,
-                'END:VALARM',
-                'END:VEVENT',
-                'END:VCALENDAR'
-            ].join('\r\n');
-
-            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'weekly-cleaning-reminder.ics';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('📅 已產生每週提醒，請點「加入行事曆」');
-        };
-
-        window.requestBrowserNotification = async function() {
-            if (!('Notification' in window)) {
-                showToast('⚠️ 建議使用上方「加入 iPhone 行事曆」最準時！');
-                return;
-            }
-            const perm = await Notification.requestPermission();
-            if (perm === 'granted') {
-                new Notification('🧹 三人合租打掃輪值表', {
-                    body: appState.admin.notifyMessage
-                });
-                showToast('✅ 已發送測試通知！');
-            } else {
-                showToast('⚠️ 通知權限未開啟，建議直接加入 iPhone 行事曆');
-            }
-        };
-
-        // ==================== 輪值總表彈窗 ====================
-        window.openScheduleOverviewModal = function() {
-            const listEl = document.getElementById('schedule-preview-list');
-            listEl.innerHTML = '';
-
-            for (let i = 0; i < 6; i++) {
-                const info = getTargetWeekInfo(i);
-                const assign = getZoneAssignments(info.rotationIndex);
-                const isThisWeek = i === 0;
-
-                const row = document.createElement('div');
-                row.className = `neo-card-sm p-3 ${isThisWeek ? 'bg-warmTint' : 'bg-white'}`;
-                row.innerHTML = `
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-black text-ink">${isThisWeek ? '⭐ 本週' : `第 +${i} 週`}（${info.dateRangeLabel}）</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
-                        <div class="p-1.5 rounded-lg bg-sunYellow/30 border border-ink">
-                            🍳 廚房<br><span class="font-black text-ink">${getUserDisplayName(assign.kitchen)}</span>
-                        </div>
-                        <div class="p-1.5 rounded-lg bg-skyBlue/30 border border-ink">
-                            🚿 浴室<br><span class="font-black text-ink">${getUserDisplayName(assign.bathroom)}</span>
-                        </div>
-                        <div class="p-1.5 rounded-lg bg-softCoral/30 border border-ink">
-                            🛋️ 客廳<br><span class="font-black text-ink">${getUserDisplayName(assign.living)}</span>
-                        </div>
-                    </div>
-                `;
-                listEl.appendChild(row);
-            }
-
-            document.getElementById('schedule-modal').classList.remove('hidden');
-        };
-
-        window.closeScheduleOverviewModal = function() {
-            document.getElementById('schedule-modal').classList.add('hidden');
-        };
-
-        // ==================== Toast 提示工具 ====================
-        let toastTimer = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const inner = document.getElementById('toast-inner');
-            inner.textContent = msg;
-            toast.classList.remove('opacity-0', '-translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', '-translate-y-2');
-            }, 2600);
-        }
-
-        // ==================== 啟動初始化 ====================
-        window.onload = function () {
-            renderLoginButtons();
-            initFirebaseRealtimeListener();
-        };
-    </script>
+<!-- 主容器：手機滿版、平板/電腦置中卡片視覺 -->
+<div id="app" class="w-full max-w-md bg-white min-h-screen sm:min-h-[92vh] sm:my-6 sm:rounded-[2rem] sm:border-2 sm:border-ink sm:shadow-[0_6px_0_#1E1E1E] flex flex-col relative overflow-x-hidden">
+<!-- ==================== 1. 三人角色選擇登入畫面 ==================== -->
+<div id="login-screen" class="flex-1 flex flex-col justify-between p-6 bg-white">
+<!-- 頂部標題區（連點「不打掃就搗蛋」5 下開啟隱藏管理員） -->
+<div class="pt-4">
+<div class="flex items-center justify-between mb-6">
+<span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-warmTint border-2 border-ink">
+<span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+<span id="cloud-status-text">雲端連線中...</span>
+</span>
+</div>
+<div id="secret-title-trigger" onclick="handleSecretTitleTap()" class="select-none cursor-pointer">
+<p class="text-sm font-bold text-gray-500 mb-1" id="login-date-label">載入日期中...</p>
+<h1 class="text-4xl font-black tracking-tight text-ink leading-tight mt-1">
+<span class="underline-yellow">不打掃就搗蛋</span>🥵
+</h1>
+<p class="text-xs font-bold text-gray-500 mt-2.5">哈哈哈屁眼派對</p>
+</div>
+</div>
+<!-- 三位室友大按鈕區 -->
+<div class="my-auto py-6 space-y-4" id="roommate-buttons-container">
+<!-- 由 JS 動態渲染 嫻、綾、茜 三個大按鈕 -->
+</div>
+</div>
+<!-- ==================== 2. 主畫面（登入後） ==================== -->
+<div id="main-screen" class="hidden flex-1 flex flex-col pb-32">
+<!-- 頂部導覽列 -->
+<header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-ink px-4 py-3 flex items-center justify-between">
+<button onclick="logout()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 border-ink bg-gray-50 hover:bg-gray-100 text-xs font-extrabold active:scale-95">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+</svg>
+回上頁
+</button>
+<!-- 週次切換器 -->
+<div class="flex items-center gap-1.5">
+<button onclick="changeWeekOffset(-1)" class="w-7 h-7 rounded-lg border-2 border-ink flex items-center justify-center font-black text-xs hover:bg-warmTint active:scale-90">◀</button>
+<button onclick="resetWeekOffset()" class="px-2.5 py-1 rounded-lg font-black text-sm tracking-tight flex items-center gap-1" id="header-week-title">
+本週輪值
+</button>
+<button onclick="changeWeekOffset(1)" class="w-7 h-7 rounded-lg border-2 border-ink flex items-center justify-center font-black text-xs hover:bg-warmTint active:scale-90">▶</button>
+</div>
+<!-- 通知鈴鐺 & 個人設定按鈕 -->
+<div class="flex items-center gap-1.5">
+<button onclick="openReminderModal()" title="每週通知提醒" class="relative w-9 h-9 rounded-xl border-2 border-ink bg-warmTint flex items-center justify-center active:scale-95">
+<svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+</svg>
+<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-softCoral border border-ink"></span>
+</button>
+<button onclick="openUserSettingsModal()" id="settings-nav-btn" class="px-2.5 h-9 rounded-xl border-2 border-ink bg-sunYellow flex items-center gap-1 text-xs font-black active:scale-95">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+</svg>
+設定
+</button>
+</div>
+</header>
+<!-- 內容捲動區 -->
+<main class="px-4 pt-4 space-y-5">
+<!-- 頂部左右數據摘要 -->
+<div class="flex items-start justify-between px-1">
+<div>
+<div class="text-xs font-extrabold text-ink flex items-center gap-1">
+<span class="underline-yellow">目前登入身分</span>
+</div>
+<div class="mt-1 flex items-center gap-2">
+<span id="current-user-badge" class="text-xl font-black text-ink">嫻</span>
+<span id="current-user-zone-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink bg-sunYellow">
+負責：廚房
+</span>
+</div>
+</div>
+<div class="text-right">
+<div class="text-xs font-extrabold text-ink">
+<span class="underline-blue">我的進度</span>
+</div>
+<div class="mt-1 text-xl font-black text-ink" id="my-progress-text">
+0 / 4 項
+</div>
+</div>
+</div>
+<!-- 中央甜甜圈總進度儀表板 -->
+<div class="relative flex flex-col items-center justify-center py-2">
+<div class="relative w-52 h-52 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="52" fill="none" stroke="#1E1E1E" stroke-width="2"></circle>
+<circle cx="60" cy="60" r="42" fill="none" stroke="#EFECE6" stroke-width="18"></circle>
+<circle id="donut-u1" class="donut-segment" cx="60" cy="60" r="42" fill="none" stroke="#F7C948" stroke-width="18" stroke-dasharray="0 264" stroke-dashoffset="0"></circle>
+<circle id="donut-u2" class="donut-segment" cx="60" cy="60" r="42" fill="none" stroke="#4FB3E8" stroke-width="18" stroke-dasharray="0 264" stroke-dashoffset="0"></circle>
+<circle id="donut-u3" class="donut-segment" cx="60" cy="60" r="42" fill="none" stroke="#F27878" stroke-width="18" stroke-dasharray="0 264" stroke-dashoffset="0"></circle>
+<circle cx="60" cy="60" r="33" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+<span class="text-lg mb-0.5" id="donut-emoji">🧹</span>
+<span class="text-[11px] font-bold text-gray-500">全體本週完成度</span>
+<span class="text-2xl font-black text-ink tracking-tight" id="total-percent-text">0%</span>
+</div>
+</div>
+<button onclick="openReminderModal()" class="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF9F5] border-2 border-ink text-xs font-extrabold hover:bg-warmTint active:scale-95">
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+<span id="reminder-status-pill">每週日 20:00 固定提醒</span>
+<span>›</span>
+</button>
+</div>
+<!-- 隱藏管理員專屬橫幅 -->
+<div id="admin-banner" class="hidden neo-card p-3.5 bg-ink text-white flex items-center justify-between">
+<div>
+<p class="text-xs font-black text-sunYellow">👑 管理員模式已開啟</p>
+<p class="text-[11px] text-gray-300 mt-0.5">可設定每週通知時間、增減打掃細項、幫所有人打卡</p>
+</div>
+<button onclick="openAdminPanelModal()" class="px-3 py-2 rounded-xl bg-sunYellow text-ink font-black text-xs border-2 border-white shrink-0 active:scale-95">
+管理後台
+</button>
+</div>
+<!-- 三個區域卡片清單（廚房、浴室、客廳） -->
+<div id="zones-container" class="space-y-4">
+</div>
+</main>
+<!-- 底部懸浮操作列（固定在畫面最下方，怎樣滑都看得到） -->
+<div class="fixed bottom-4 left-0 w-full px-4 flex items-center justify-center gap-4 z-30 pointer-events-none">
+<div class="w-full max-w-md flex items-center justify-center gap-4">
+<button onclick="scrollToMyZone()" class="pointer-events-auto neo-btn px-5 py-3 rounded-2xl bg-softCoral text-white font-black text-xs flex items-center gap-2 shadow-xl">
+<span class="text-base leading-none">📷</span>
+<span>去拍照打卡</span>
+</button>
+<button onclick="openScheduleOverviewModal()" class="pointer-events-auto neo-btn px-5 py-3 rounded-2xl bg-skyBlue text-ink font-black text-xs flex items-center gap-2 shadow-xl">
+<span class="text-base leading-none">📅</span>
+<span>輪值總表</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- 隱藏的相機拍照 Input -->
+<input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(event)">
+<!-- ==================== 彈窗 1：四位數密碼 / Face ID 解鎖驗證 ==================== -->
+<div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+<div class="neo-card w-full max-w-xs p-6 bg-white text-center relative">
+<button onclick="closePinModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
+<div id="pin-modal-avatar" class="w-16 h-16 mx-auto rounded-2xl border-2 border-ink bg-sunYellow flex items-center justify-center text-3xl font-black mb-3">
+嫻
+</div>
+<h3 class="text-lg font-black text-ink" id="pin-modal-title">輸入四位數密碼</h3>
+<p class="text-xs font-bold text-gray-500 mt-1" id="pin-modal-subtitle">請輸入密碼或使用 Face ID 解鎖</p>
+<div id="pin-dots" class="flex justify-center gap-3 my-5">
+<span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
+<span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
+<span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
+<span class="w-4 h-4 rounded-full border-2 border-ink bg-white transition-colors"></span>
+</div>
+<button id="pin-faceid-btn" onclick="triggerFaceIdLogin()" class="hidden w-full mb-4 py-2.5 rounded-xl border-2 border-ink bg-skyBlue/20 hover:bg-skyBlue/30 font-black text-xs flex items-center justify-center gap-2 active:scale-95">
+<span>👤</span> 使用 Face ID / 指紋快速解鎖
+</button>
+<div class="grid grid-cols-3 gap-2.5 text-lg font-black">
+<button onclick="pressPinDigit('1')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">1</button>
+<button onclick="pressPinDigit('2')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">2</button>
+<button onclick="pressPinDigit('3')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">3</button>
+<button onclick="pressPinDigit('4')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">4</button>
+<button onclick="pressPinDigit('5')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">5</button>
+<button onclick="pressPinDigit('6')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">6</button>
+<button onclick="pressPinDigit('7')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">7</button>
+<button onclick="pressPinDigit('8')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">8</button>
+<button onclick="pressPinDigit('9')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">9</button>
+<button onclick="clearPinDigits()" class="neo-btn py-3 rounded-xl bg-gray-100 text-xs">清除</button>
+<button onclick="pressPinDigit('0')" class="neo-btn py-3 rounded-xl bg-white hover:bg-warmTint">0</button>
+<button onclick="backspacePinDigit()" class="neo-btn py-3 rounded-xl bg-gray-100 text-sm">⌫</button>
+</div>
+</div>
+</div>
+<!-- ==================== 彈窗 2：個人設定（綽號、四位數密碼、Face ID） ==================== -->
+<div id="user-settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+<div class="neo-card w-full max-w-md rounded-b-none sm:rounded-3xl p-6 bg-white max-h-[90vh] overflow-y-auto">
+<div class="flex items-center justify-between pb-3 border-b-2 border-ink">
+<h3 class="text-lg font-black text-ink">⚙️ 個人帳號設定</h3>
+<button onclick="closeUserSettingsModal()" class="w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
+</div>
+<div class="mt-4 space-y-5">
+<div>
+<label class="block text-xs font-extrabold text-ink mb-1.5">✨ 暱稱</label>
+<input type="text" id="setting-nickname-input" maxlength="8" placeholder="例如：屁眼、嘟嘟嘟" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink font-bold text-sm focus:outline-none focus:bg-warmTint">
+</div>
+<div class="neo-card-sm p-4 bg-[#FAF9F5]">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-sm font-black text-ink">🔒 四位數登入密碼</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input type="checkbox" id="setting-pin-toggle" onchange="togglePinInputArea()" class="sr-only peer">
+<div class="w-11 h-6 bg-gray-300 border-2 border-ink rounded-full peer peer-checked:bg-sunYellow after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-2 after:border-ink after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+</label>
+</div>
+<div id="setting-pin-box" class="hidden mt-3 pt-3 border-t border-gray-300">
+<label class="block text-xs font-extrabold text-ink mb-1">設定 4 位數字密碼</label>
+<input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="setting-pin-input" placeholder="請輸入4位數字" class="w-full px-3.5 py-2 rounded-xl border-2 border-ink bg-white font-black text-center tracking-[0.5em] text-base">
+</div>
+</div>
+<div class="neo-card-sm p-4 bg-[#FAF9F5]">
+<div class="flex items-start justify-between gap-3">
+<div>
+<p class="text-sm font-black text-ink">👤 iPhone Face ID 快速解鎖</p>
+<p id="faceid-status-desc" class="text-[11px] font-bold text-gray-500 mt-0.5">點擊右側綁定本機生物辨識</p>
+</div>
+<button id="register-faceid-btn" onclick="registerFaceIdForUser()" class="shrink-0 px-3 py-2 rounded-xl border-2 border-ink bg-skyBlue text-ink font-black text-xs active:scale-95">
+綁定 Face ID
+</button>
+</div>
+</div>
+<button onclick="saveUserSettings()" class="w-full neo-btn py-3 rounded-2xl bg-sunYellow text-ink font-black text-base">
+儲存個人設定
+</button>
+</div>
+</div>
+</div>
+<!-- ==================== 彈窗 3：隱藏管理員後台 ==================== -->
+<div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+<div class="neo-card w-full max-w-md rounded-b-none sm:rounded-3xl p-6 bg-white max-h-[92vh] overflow-y-auto">
+<div class="flex items-center justify-between pb-3 border-b-2 border-ink">
+<div class="flex items-center gap-2">
+<span class="text-xl">👑</span>
+<h3 class="text-lg font-black text-ink">隱藏管理員後台</h3>
+</div>
+<button onclick="closeAdminPanelModal()" class="w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
+</div>
+<div class="mt-4 space-y-5">
+<div class="neo-card-sm p-4 bg-warmTint space-y-3">
+<h4 class="text-sm font-black text-ink flex items-center gap-1.5">
+🔔 每週固定通知設定
+</h4>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="block text-[11px] font-extrabold text-gray-700 mb-1">固定提醒日</label>
+<select id="admin-notify-day" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
+<option value="1">每週一</option>
+<option value="2">每週二</option>
+<option value="3">每週三</option>
+<option value="4">每週四</option>
+<option value="5">每週五</option>
+<option value="6">每週六</option>
+<option value="0">每週日</option>
+</select>
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-gray-700 mb-1">提醒時間</label>
+<input type="time" id="admin-notify-time" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
+</div>
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-gray-700 mb-1">自訂通知提醒內容</label>
+<input type="text" id="admin-notify-msg" placeholder="例如：今天晚上記得打掃並拍照打卡喔！" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
+</div>
+</div>
+<div class="neo-card-sm p-4 bg-white space-y-3">
+<h4 class="text-sm font-black text-ink">🧹 新增／管理打掃細項</h4>
+<div class="flex gap-2">
+<select id="admin-new-task-zone" class="px-2.5 py-2 rounded-xl border-2 border-ink bg-gray-50 font-extrabold text-xs shrink-0">
+<option value="kitchen">🍳 廚房</option>
+<option value="bathroom">🚿 浴室</option>
+<option value="living">🛋️ 客廳</option>
+</select>
+<input type="text" id="admin-new-task-name" placeholder="輸入新細項名稱..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-ink font-bold text-xs">
+<button onclick="adminAddTask()" class="px-3 py-2 rounded-xl border-2 border-ink bg-sunYellow font-black text-xs shrink-0 active:scale-95">
+新增
+</button>
+</div>
+<div id="admin-tasks-list" class="space-y-2.5 pt-2 max-h-48 overflow-y-auto">
+</div>
+</div>
+<div class="neo-card-sm p-4 bg-[#FAF9F5] space-y-3">
+<h4 class="text-sm font-black text-ink">⚙️ 輪值起算週與安全設定</h4>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="block text-[11px] font-extrabold text-gray-700 mb-1">第 1 週起始日（週一）</label>
+<input type="date" id="admin-start-date" class="w-full px-2.5 py-2 rounded-xl border-2 border-ink bg-white font-bold text-xs">
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-gray-700 mb-1">管理員密碼（4碼）</label>
+<input type="tel" maxlength="4" id="admin-pin-input" class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-black text-xs text-center tracking-widest">
+</div>
+</div>
+</div>
+<div class="neo-card-sm p-3.5 bg-green-50 border-green-600 flex items-center justify-between">
+<div>
+<p class="text-xs font-black text-green-800">☁️ 雲端資料庫已連線 (nocleannolife)</p>
+<p class="text-[11px] text-green-700 font-bold">三支手機所有打卡與設定皆自動即時同步</p>
+</div>
+<span class="text-lg">✅</span>
+</div>
+<div class="flex gap-2.5 pt-1">
+<button onclick="resetCurrentWeekChecks()" class="flex-1 py-3 rounded-2xl border-2 border-ink bg-softCoral/20 text-ink font-black text-xs active:scale-95">
+清空本週打卡
+</button>
+<button onclick="saveAdminSettings()" class="flex-[2] neo-btn py-3 rounded-2xl bg-sunYellow text-ink font-black text-sm">
+儲存所有後台設定
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ==================== 彈窗 4：每週通知與加入 iPhone 行事曆 ==================== -->
+<div id="reminder-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+<div class="neo-card w-full max-w-sm p-6 bg-white relative">
+<button onclick="closeReminderModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
+<div class="w-12 h-12 rounded-2xl border-2 border-ink bg-sunYellow flex items-center justify-center text-2xl mb-3">
+🔔
+</div>
+<h3 class="text-lg font-black text-ink">每週固定打掃提醒</h3>
+<p class="text-xs font-bold text-gray-500 mt-1">依照管理員設定的固定時間提醒大家打掃</p>
+<div class="neo-card-sm p-4 bg-warmTint my-4 space-y-1.5">
+<p class="text-xs font-extrabold text-gray-600">固定通知時間：</p>
+<p class="text-base font-black text-ink" id="reminder-modal-schedule">每週日 20:00</p>
+<p class="text-xs font-bold text-ink pt-1 border-t border-ink/20" id="reminder-modal-message">
+「記得完成本週打掃區域並拍照打卡喔！」
+</p>
+</div>
+<div class="space-y-2.5">
+<button onclick="downloadIphoneCalendarReminder()" class="w-full neo-btn py-3 rounded-2xl bg-skyBlue text-ink font-black text-xs flex items-center justify-center gap-2">
+<span>📅</span> 一鍵加入 iPhone 行事曆每週提醒
+</button>
+<button onclick="requestBrowserNotification()" class="w-full neo-btn py-2.5 rounded-2xl bg-white text-ink font-extrabold text-xs flex items-center justify-center gap-2">
+<span>📲</span> 開啟網頁通知權限（測試通知）
+</button>
+</div>
+</div>
+</div>
+<!-- ==================== 彈窗 5：輪值順序總表 ==================== -->
+<div id="schedule-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+<div class="neo-card w-full max-w-sm p-6 bg-white relative">
+<button onclick="closeScheduleOverviewModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
+<h3 class="text-lg font-black text-ink mb-1">📅 三人自動輪值總表</h3>
+<p class="text-xs font-bold text-gray-500 mb-4">每週一自動依序輪替：廚房 → 浴室 → 客廳</p>
+<div id="schedule-preview-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+</div>
+</div>
+</div>
+<!-- ==================== 彈窗 6：打卡照片放大檢視 ==================== -->
+<div id="photo-lightbox" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closePhotoLightbox()">
+<div class="neo-card max-w-sm w-full bg-white p-3 space-y-2" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between px-1">
+<div>
+<p class="text-sm font-black text-ink" id="lightbox-title">廚房 - 檯面</p>
+<p class="text-[11px] font-bold text-gray-500" id="lightbox-meta">由 嫻 打卡於 週三 20:15</p>
+</div>
+<button onclick="closePhotoLightbox()" class="w-8 h-8 rounded-full border-2 border-ink bg-gray-100 font-black text-sm">✕</button>
+</div>
+<img id="lightbox-img" src="" alt="打掃打卡照片" class="w-full max-h-[65vh] object-contain rounded-xl border-2 border-ink bg-gray-100">
+<div id="lightbox-actions" class="pt-1 flex justify-end">
+</div>
+</div>
+</div>
+<!-- 底部 Toast 訊息提示 -->
+<div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+<div id="toast-inner" class="px-4 py-2.5 rounded-2xl border-2 border-ink bg-ink text-white text-xs font-black shadow-lg whitespace-nowrap">
+提示訊息
+</div>
+</div>
+<!-- ==================== Firebase Firestore 即時同步 & 核心邏輯 ==================== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+// 妳的 Firebase 專案設定 (nocleannolife)
+const firebaseConfig = {
+apiKey: "AIzaSyCufOh9uMVSEo9qJoxtXZ9UczmslTDkEmo",
+authDomain: "nocleannolife.firebaseapp.com",
+projectId: "nocleannolife",
+storageBucket: "nocleannolife.firebasestorage.app",
+messagingSenderId: "387560881650",
+appId: "1:387560881650:web:a34bffd0335b4f0f173f6b"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+const STATE_DOC_REF = doc(db, "cleaning_app", "shared_state");
+const ZONES_META = [
+{ id: 'kitchen', name: '廚房', icon: '🍳', colorClass: 'bg-sunYellow', underline: 'underline-yellow' },
+{ id: 'bathroom', name: '浴室', icon: '🚿', colorClass: 'bg-skyBlue', underline: 'underline-blue' },
+{ id: 'living', name: '客廳', icon: '🛋️', colorClass: 'bg-softCoral', underline: 'underline-coral' }
+];
+const DAY_NAMES = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+function getCurrentMondayISO() {
+const now = new Date();
+const day = now.getDay();
+const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+const monday = new Date(now.setDate(diff));
+return monday.toISOString().split('T')[0];
+}
+const DEFAULT_STATE = {
+users: {
+u1: { id: 'u1', baseName: '嫻', nickname: '', pin: '', usePin: false, faceIdCredId: '', color: '#F7C648', emoji: '🌼' },
+u2: { id: 'u2', baseName: '綾', nickname: '', pin: '', usePin: false, faceIdCredId: '', color: '#5BC2E7', emoji: '🐬' },
+u3: { id: 'u3', baseName: '茜', nickname: '', pin: '', usePin: false, faceIdCredId: '', color: '#F47B7B', emoji: '🍑' }
+},
+tasks: {
+kitchen: [
+{ id: 'k1', name: '檯面' },
+{ id: 'k2', name: '地板' },
+{ id: 'k3', name: '洗垃圾桶' },
+{ id: 'k4', name: '桌面' }
+],
+bathroom: [
+{ id: 'b1', name: '地板' },
+{ id: 'b2', name: '馬桶' },
+{ id: 'b3', name: '水溝' },
+{ id: 'b4', name: '洗手台' },
+{ id: 'b5', name: '垃圾桶' }
+],
+living: [
+{ id: 'l1', name: '沙發' },
+{ id: 'l2', name: '地毯' },
+{ id: 'l3', name: '地板' },
+{ id: 'l4', name: '垃圾桶' },
+{ id: 'l5', name: '桌面' },
+{ id: 'l6', name: '裝水' }
+]
+},
+checkIns: {},
+admin: {
+pin: '0000',
+startDate: getCurrentMondayISO(),
+notifyDay: '0',
+notifyTime: '20:00',
+notifyMessage: '今天是固定打掃日！記得完成自己區域並拍照打卡喔 ✨'
+}
+};
+let appState = loadLocalState();
+let localPhotoCache = loadLocalPhotoCache();
+let currentUserId = null;
+let weekOffset = 0;
+let pendingTaskForPhoto = null;
+let secretTapCount = 0;
+let secretTapTimer = null;
+let pinModalTarget = null;
+let currentPinBuffer = '';
+function loadLocalState() {
+try {
+const saved = localStorage.getItem('cleaning_duty_app_v4');
+if (saved) {
+const parsed = JSON.parse(saved);
+return {
+...DEFAULT_STATE,
+...parsed,
+users: { ...DEFAULT_STATE.users, ...(parsed.users || {}) },
+tasks: { ...DEFAULT_STATE.tasks, ...(parsed.tasks || {}) },
+admin: { ...DEFAULT_STATE.admin, ...(parsed.admin || {}) },
+checkIns: parsed.checkIns || {}
+};
+}
+} catch (e) {
+console.error('讀取本機快取失敗:', e);
+}
+return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function loadLocalPhotoCache() {
+try {
+const savedPhotos = localStorage.getItem('cleaning_duty_photos_cache');
+if (savedPhotos) {
+return JSON.parse(savedPhotos);
+}
+} catch (e) {
+console.error('讀取照片快取失敗:', e);
+}
+return {};
+}
+function saveLocalPhotoCache() {
+try {
+localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
+} catch (e) {
+console.warn('本機照片快取超出容量，清理較舊照片:', e);
+const keys = Object.keys(localPhotoCache);
+if (keys.length > 30) {
+for (let i = 0; i < keys.length - 30; i++) {
+delete localPhotoCache[keys[i]];
+}
+localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
+}
+}
+}
+async function saveState() {
+try {
+const lightState = {
+...appState,
+checkIns: JSON.parse(JSON.stringify(appState.checkIns))
+};
+Object.keys(lightState.checkIns).forEach(wKey => {
+const wMap = lightState.checkIns[wKey];
+Object.keys(wMap).forEach(tId => {
+if (wMap[tId] && wMap[tId].photo) {
+wMap[tId].photo = null;
+}
+});
+});
+localStorage.setItem('cleaning_duty_app_v4', JSON.stringify(lightState));
+} catch (e) {
+console.warn('本機快取略過:', e);
+}
+try {
+const cloudPayload = JSON.parse(JSON.stringify(appState));
+Object.keys(cloudPayload.checkIns).forEach(wKey => {
+const wMap = cloudPayload.checkIns[wKey];
+Object.keys(wMap).forEach(tId => {
+if (wMap[tId] && wMap[tId].photo) {
+wMap[tId].photo = null;
+}
+});
+});
+await setDoc(STATE_DOC_REF, cloudPayload);
+} catch (e) {
+console.error('同步到 Firebase 失敗:', e);
+}
+}
+function initFirebaseRealtimeListener() {
+const dot = document.getElementById('cloud-status-dot');
+const text = document.getElementById('cloud-status-text');
+try {
+onSnapshot(STATE_DOC_REF, async (docSnap) => {
+if (dot && text) {
+dot.className = 'w-2 h-2 rounded-full bg-green-500';
+text.textContent = '三機雲端即時同步中';
+}
+if (docSnap.exists()) {
+const remote = docSnap.data();
+const existingCheckIns = appState.checkIns || {};
+appState = {
+...DEFAULT_STATE,
+...remote,
+users: { ...DEFAULT_STATE.users, ...(remote.users || {}) },
+tasks: { ...DEFAULT_STATE.tasks, ...(remote.tasks || {}) },
+admin: { ...DEFAULT_STATE.admin, ...(remote.admin || {}) },
+checkIns: remote.checkIns || {}
+};
+Object.keys(appState.checkIns).forEach(wKey => {
+const wMap = appState.checkIns[wKey];
+Object.keys(wMap).forEach(tId => {
+const item = wMap[tId];
+if (item && item.photoId) {
+if (localPhotoCache[item.photoId]) {
+item.photo = localPhotoCache[item.photoId];
+} else if (existingCheckIns[wKey] && existingCheckIns[wKey][tId] && existingCheckIns[wKey][tId].photo) {
+item.photo = existingCheckIns[wKey][tId].photo;
+localPhotoCache[item.photoId] = item.photo;
+}
+} else if (item && item.photo) {
+const dummyId = ⁠legacy_${Math.random()}⁠;
+item.photoId = dummyId;
+localPhotoCache[dummyId] = item.photo;
+}
+});
+});
+saveLocalPhotoCache();
+renderLoginButtons();
+if (currentUserId) {
+renderMainDashboard();
+}
+} else {
+await saveState();
+}
+}, (error) => {
+console.error('Firebase 監聽錯誤:', error);
+if (dot && text) {
+dot.className = 'w-2 h-2 rounded-full bg-red-500';
+if (error.code === 'permission-denied') {
+text.textContent = '權限被拒（請檢查 Firebase 規則）';
+} else {
+text.textContent = '雲端連線失敗（請檢查網路）';
+}
+}
+});
+} catch (err) {
+console.error('Firebase 初始化失敗:', err);
+if (dot && text) {
+dot.className = 'w-2 h-2 rounded-full bg-red-500';
+text.textContent = '雲端初始化失敗';
+}
+}
+}
+function getTargetWeekInfo(offset = 0) {
+const now = new Date();
+const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset * 7);
+const day = target.getDay();
+const diffToMonday = target.getDate() - day + (day === 0 ? -6 : 1);
+const monday = new Date(target.getFullYear(), target.getMonth(), diffToMonday);
+const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+const weekKey = ⁠${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}⁠;
+const dateRangeLabel = ⁠${monday.getMonth() + 1}/${monday.getDate()} ~ ${sunday.getMonth() + 1}/${sunday.getDate()}⁠;
+const startParts = (appState.admin.startDate || getCurrentMondayISO()).split('-').map(Number);
+const startMonday = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+const rawWeeksDiff = Math.round((monday.getTime() - startMonday.getTime()) / msPerWeek);
+const rotationIndex = ((rawWeeksDiff % 3) + 3) % 3;
+return { weekKey, dateRangeLabel, rotationIndex };
+}
+function getZoneAssignments(rotationIndex) {
+const patterns = [
+{ bathroom: 'u1', living: 'u2', kitchen: 'u3' },
+{ living: 'u1', kitchen: 'u2', bathroom: 'u3' },
+{ kitchen: 'u1', bathroom: 'u2', living: 'u3' }
+];
+return patterns[rotationIndex] || patterns[0];
+}
+function getUserDisplayName(uid) {
+if (uid === 'admin') return '👑 管理員';
+const u = appState.users[uid];
+if (!u) return '未知';
+return u.nickname && u.nickname.trim() ? ⁠${u.baseName}（${u.nickname.trim()}）⁠ : u.baseName;
+}
+function renderLoginButtons() {
+const now = new Date();
+const dateLabel = document.getElementById('login-date-label');
+if (dateLabel) {
+dateLabel.textContent = ⁠${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 ${DAY_NAMES[now.getDay()]}⁠;
+}
+const container = document.getElementById('roommate-buttons-container');
+if (!container) return;
+container.innerHTML = '';
+const weekInfo = getTargetWeekInfo(0);
+const assign = getZoneAssignments(weekInfo.rotationIndex);
+['u1', 'u2', 'u3'].forEach((uid) => {
+const u = appState.users[uid];
+const myZoneId = Object.keys(assign).find(z => assign[z] === uid);
+const zoneMeta = ZONES_META.find(z => z.id === myZoneId);
+const hasLock = u.usePin || u.faceIdCredId;
+const btn = document.createElement('button');
+btn.onclick = () => attemptUserLogin(uid);
+btn.className = 'w-full neo-btn p-4 rounded-2xl bg-white hover:bg-warmTint flex items-center justify-between text-left group';
+btn.innerHTML = ⁠<div class="flex items-center gap-3.5"> <div class="w-14 h-14 rounded-2xl border-2 border-ink flex items-center justify-center text-2xl font-black shrink-0" style="background-color: ${u.color}"> ${u.baseName} </div> <div> <div class="flex items-center gap-1.5"> <span class="text-lg font-black text-ink">${getUserDisplayName(uid)}</span> ${hasLock ? '<span class="text-xs px-1.5 py-0.5 rounded-md bg-gray-100 border border-ink font-extrabold">🔒</span>' : ''} </div> <p class="text-xs font-extrabold text-gray-600 mt-1"> 本週負責：<span class="${zoneMeta.underline} text-ink">${zoneMeta.icon} ${zoneMeta.name}</span> </p> </div> </div> <span class="w-9 h-9 rounded-xl border-2 border-ink bg-gray-50 group-hover:bg-sunYellow flex items-center justify-center font-black text-sm transition-colors"> → </span>⁠;
+container.appendChild(btn);
+});
+}
+window.handleSecretTitleTap = function() {
+secretTapCount++;
+clearTimeout(secretTapTimer);
+secretTapTimer = setTimeout(() => {
+secretTapCount = 0;
+}, 1800);
+if (secretTapCount >= 5) {
+secretTapCount = 0;
+openPinModalForTarget('admin');
+}
+};
+window.attemptUserLogin = function(uid) {
+const u = appState.users[uid];
+if (u.usePin || u.faceIdCredId) {
+openPinModalForTarget(uid);
+} else {
+completeLogin(uid);
+}
+};
+function completeLogin(uid) {
+currentUserId = uid;
+weekOffset = 0;
+document.getElementById('login-screen').classList.add('hidden');
+document.getElementById('main-screen').classList.remove('hidden');
+const adminBanner = document.getElementById('admin-banner');
+const settingsNavBtn = document.getElementById('settings-nav-btn');
+if (uid === 'admin') {
+adminBanner.classList.remove('hidden');
+settingsNavBtn.classList.add('hidden');
+} else {
+adminBanner.classList.add('hidden');
+settingsNavBtn.classList.remove('hidden');
+}
+renderMainDashboard();
+}
+window.logout = function() {
+currentUserId = null;
+document.getElementById('main-screen').classList.add('hidden');
+document.getElementById('login-screen').classList.remove('hidden');
+renderLoginButtons();
+};
+function openPinModalForTarget(target) {
+pinModalTarget = target;
+currentPinBuffer = '';
+updatePinDotsUI();
+const avatar = document.getElementById('pin-modal-avatar');
+const title = document.getElementById('pin-modal-title');
+const subtitle = document.getElementById('pin-modal-subtitle');
+const faceIdBtn = document.getElementById('pin-faceid-btn');
+if (target === 'admin') {
+avatar.textContent = '👑';
+avatar.style.backgroundColor = '#F7C648';
+title.textContent = '管理員安全驗證';
+subtitle.textContent = '請輸入 4 位數管理員密碼（預設 0000）';
+faceIdBtn.classList.add('hidden');
+} else {
+const u = appState.users[target];
+avatar.textContent = u.baseName;
+avatar.style.backgroundColor = u.color;
+title.textContent = ⁠${getUserDisplayName(target)} 身分驗證⁠;
+subtitle.textContent = u.usePin ? '請輸入 4 位數密碼或使用 Face ID' : '請點擊下方使用 Face ID 解鎖';
+if (u.faceIdCredId) {
+faceIdBtn.classList.remove('hidden');
+} else {
+faceIdBtn.classList.add('hidden');
+}
+}
+document.getElementById('pin-modal').classList.remove('hidden');
+}
+window.closePinModal = function() {
+document.getElementById('pin-modal').classList.add('hidden');
+currentPinBuffer = '';
+};
+window.pressPinDigit = function(digit) {
+if (currentPinBuffer.length >= 4) return;
+currentPinBuffer += digit;
+updatePinDotsUI();
+if (currentPinBuffer.length === 4) {
+setTimeout(() => verifyPinBuffer(), 120);
+}
+};
+window.backspacePinDigit = function() {
+currentPinBuffer = currentPinBuffer.slice(0, -1);
+updatePinDotsUI();
+};
+window.clearPinDigits = function() {
+currentPinBuffer = '';
+updatePinDotsUI();
+};
+function updatePinDotsUI() {
+const dots = document.querySelectorAll('#pin-dots span');
+dots.forEach((dot, idx) => {
+if (idx < currentPinBuffer.length) {
+dot.classList.remove('bg-white');
+dot.classList.add('bg-ink');
+} else {
+dot.classList.remove('bg-ink');
+dot.classList.add('bg-white');
+}
+});
+}
+function verifyPinBuffer() {
+const expectedPin = pinModalTarget === 'admin'
+? appState.admin.pin
+: appState.users[pinModalTarget].pin;
+if (currentPinBuffer === expectedPin) {
+const target = pinModalTarget;
+closePinModal();
+completeLogin(target);
+} else {
+const dotsWrap = document.getElementById('pin-dots');
+dotsWrap.classList.add('animate-shake');
+showToast('❌ 密碼錯誤，請重新輸入');
+setTimeout(() => {
+dotsWrap.classList.remove('animate-shake');
+currentPinBuffer = '';
+updatePinDotsUI();
+}, 400);
+}
+}
+function base64ToBuf(b64) {
+const bin = atob(b64);
+const arr = new Uint8Array(bin.length);
+for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+return arr.buffer;
+}
+function bufToBase64(buf) {
+const bytes = new Uint8Array(buf);
+let str = '';
+for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
+return btoa(str);
+}
+window.registerFaceIdForUser = async function() {
+if (!window.PublicKeyCredential) {
+showToast('⚠️ 此瀏覽器不支援 Face ID，請改用四位數密碼');
+return;
+}
+try {
+const u = appState.users[currentUserId];
+const challenge = crypto.getRandomValues(new Uint8Array(32));
+const userIdBytes = new TextEncoder().encode(u.id);
+const cred = await navigator.credentials.create({
+publicKey: {
+challenge,
+rp: { name: '三人合租打掃輪值表' },
+user: {
+id: userIdBytes,
+name: u.baseName,
+displayName: getUserDisplayName(u.id)
+},
+pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+authenticatorSelection: {
+authenticatorAttachment: 'platform',
+userVerification: 'required'
+},
+timeout: 60000
+}
+});
+if (cred) {
+u.faceIdCredId = bufToBase64(cred.rawId);
+await saveState();
+document.getElementById('faceid-status-desc').textContent = '✅ 已成功綁定此裝置的 Face ID';
+showToast('👤 Face ID 綁定成功！');
+}
+} catch (e) {
+console.error('Face ID 綁定失敗:', e);
+showToast('⚠️ 無法啟用 Face ID（請改用四位數密碼）');
+}
+};
+window.triggerFaceIdLogin = async function() {
+const u = appState.users[pinModalTarget];
+if (!u || !u.faceIdCredId || !window.PublicKeyCredential) {
+showToast('⚠️ 請使用四位數密碼解鎖');
+return;
+}
+try {
+const challenge = crypto.getRandomValues(new Uint8Array(32));
+const assertion = await navigator.credentials.get({
+publicKey: {
+challenge,
+allowCredentials: [{
+id: base64ToBuf(u.faceIdCredId),
+type: 'public-key'
+}],
+userVerification: 'required',
+timeout: 60000
+}
+});
+if (assertion) {
+const target = pinModalTarget;
+closePinModal();
+completeLogin(target);
+}
+} catch (e) {
+console.error('Face ID 驗證失敗:', e);
+showToast('⚠️ Face ID 驗證未通過，請改輸入密碼');
+}
+};
+window.changeWeekOffset = function(delta) {
+weekOffset += delta;
+renderMainDashboard();
+};
+window.resetWeekOffset = function() {
+weekOffset = 0;
+renderMainDashboard();
+};
+function renderMainDashboard() {
+if (!currentUserId) return;
+const weekInfo = getTargetWeekInfo(weekOffset);
+const assign = getZoneAssignments(weekInfo.rotationIndex);
+const weekChecks = appState.checkIns[weekInfo.weekKey] || {};
+const weekTitleEl = document.getElementById('header-week-title');
+if (weekOffset === 0) {
+weekTitleEl.textContent = ⁠本週 (${weekInfo.dateRangeLabel})⁠;
+} else {
+const prefix = weekOffset > 0 ? ⁠+${weekOffset}週⁠ : ⁠${weekOffset}週⁠;
+weekTitleEl.textContent = ⁠${prefix} (${weekInfo.dateRangeLabel})⁠;
+}
+const dayLabel = DAY_NAMES[Number(appState.admin.notifyDay)];
+document.getElementById('reminder-status-pill').textContent = ⁠每${dayLabel} ${appState.admin.notifyTime} 固定提醒⁠;
+const userBadge = document.getElementById('current-user-badge');
+const zonePill = document.getElementById('current-user-zone-pill');
+const myProgressEl = document.getElementById('my-progress-text');
+let totalTasksCount = 0;
+let totalDoneCount = 0;
+const userDoneCounts = { u1: 0, u2: 0, u3: 0 };
+ZONES_META.forEach((zone) => {
+const ownerId = assign[zone.id];
+const zTasks = appState.tasks[zone.id] || [];
+totalTasksCount += zTasks.length;
+zTasks.forEach((task) => {
+if (weekChecks[task.id]) {
+totalDoneCount++;
+userDoneCounts[ownerId] = (userDoneCounts[ownerId] || 0) + 1;
+}
+});
+});
+if (currentUserId === 'admin') {
+userBadge.textContent = '👑 管理員';
+zonePill.textContent = '可管理全區';
+zonePill.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink bg-sunYellow';
+myProgressEl.textContent = ⁠${totalDoneCount} / ${totalTasksCount} 項⁠;
+} else {
+userBadge.textContent = getUserDisplayName(currentUserId);
+const myZoneId = Object.keys(assign).find(z => assign[z] === currentUserId);
+const myZoneMeta = ZONES_META.find(z => z.id === myZoneId);
+const myZoneTasks = appState.tasks[myZoneId] || [];
+const myDone = myZoneTasks.filter(t => weekChecks[t.id]).length;
+zonePill.textContent = ⁠負責：${myZoneMeta.icon} ${myZoneMeta.name}⁠;
+zonePill.className = ⁠text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink ${myZoneMeta.colorClass}⁠;
+myProgressEl.textContent = ⁠${myDone} / ${myZoneTasks.length} 項⁠;
+}
+updateDonutChart(totalTasksCount, totalDoneCount, userDoneCounts);
+renderZoneCards(weekInfo, assign, weekChecks);
+}
+function updateDonutChart(totalTasks, totalDone, userDoneCounts) {
+const circumference = 2 * Math.PI * 42;
+const pct = totalTasks === 0 ? 0 : Math.round((totalDone / totalTasks) * 100);
+document.getElementById('total-percent-text').textContent = ⁠${pct}%⁠;
+document.getElementById('donut-emoji').textContent = pct === 100 ? '🎉' : pct >= 50 ? '✨' : '🧹';
+let accumulatedLen = 0;
+['u1', 'u2', 'u3'].forEach((uid) => {
+const seg = document.getElementById(⁠donut-${uid}⁠);
+const done = userDoneCounts[uid] || 0;
+const segLen = totalTasks === 0 ? 0 : (done / totalTasks) * circumference;
+seg.style.strokeDasharray = ⁠${segLen} ${circumference}⁠;
+seg.style.strokeDashoffset = ⁠${-accumulatedLen}⁠;
+accumulatedLen += segLen;
+});
+}
+function renderZoneCards(weekInfo, assign, weekChecks) {
+const container = document.getElementById('zones-container');
+container.innerHTML = '';
+ZONES_META.forEach((zone) => {
+const ownerId = assign[zone.id];
+const ownerUser = appState.users[ownerId];
+const isMyZone = currentUserId === ownerId || currentUserId === 'admin';
+const zTasks = appState.tasks[zone.id] || [];
+const doneCount = zTasks.filter(t => weekChecks[t.id]).length;
+const isAllDone = zTasks.length > 0 && doneCount === zTasks.length;
+const card = document.createElement('section');
+card.id = ⁠zone-card-${zone.id}⁠;
+card.className = ⁠neo-card p-4 transition-all ${isMyZone && currentUserId !== 'admin' ? 'ring-4 ring-sunYellow/40' : ''}⁠;
+card.innerHTML = `
+<div class="flex items-center justify-between pb-3 border-b-2 border-ink">
+<div class="flex items-center gap-2.5">
+<span class="w-10 h-10 rounded-xl border-2 border-ink ${zone.colorClass} flex items-center justify-center text-xl">
+￼
+￼
+￼
+￼
+￼{zone.name}</h2>
+￼
+￼
+￼
+￼{getUserDisplayName(ownerId)}</span>
+</p>
+</div>
+</div>
+<span class="text-xs font-black px-2.5 py-1 rounded-xl border-2 border-ink bg-[#FAF9F5]">
+${doneCount} / ${zTasks.length}
+</span>
+</div>
+<div class="mt-3 space-y-2.5">
+${zTasks.map((task) => {
+const record = weekChecks[task.id];
+if (record) {
+const photoData = record.photo || localPhotoCache[record.photoId];
+return ⁠<div class="p-2.5 rounded-xl border-2 border-ink bg-[#FAF9F5] flex items-center justify-between gap-2.5"> <div class="flex items-center gap-2.5 min-w-0"> <span class="w-6 h-6 rounded-lg border-2 border-ink bg-mintGreen flex items-center justify-center text-xs font-black shrink-0">✓</span> <div class="min-w-0"> <p class="text-sm font-black text-ink truncate">${task.name}</p> <p class="text-[10px] font-bold text-gray-500 truncate"> ${record.byName} 打卡 · ${record.timeLabel} </p> </div> </div> <button onclick="openPhotoLightbox('${zone.id}', '${task.id}')" class="shrink-0 flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-xl border-2 border-ink bg-white hover:bg-warmTint active:scale-95"> <img src="${photoData || ''}" alt="${task.name}" class="w-8 h-8 rounded-lg object-cover border border-ink" onerror="this.src='https://placehold.co/100x100/F7C648/1E1E1E?text=Photo'"> <span class="text-[11px] font-black text-ink">看照片</span> </button> </div>⁠;
+} else {
+return ⁠<div class="p-2.5 rounded-xl border-2 border-ink bg-white flex items-center justify-between gap-2.5"> <div class="flex items-center gap-2.5 min-w-0"> <span class="w-6 h-6 rounded-lg border-2 border-ink bg-gray-100 flex items-center justify-center text-xs font-black text-gray-400 shrink-0">○</span> <p class="text-sm font-black text-ink truncate">${task.name}</p> </div> ${isMyZone ?⁠
+<button onclick="triggerTaskPhotoCheckIn('${zone.id}', '${task.id}')" class="shrink-0 px-3 py-1.5 rounded-xl border-2 border-ink ${zone.colorClass} text-ink font-black text-xs flex items-center gap-1 active:scale-95">
+<span>📷</span> 拍照打卡
+</button>
+⁠:⁠
+<span class="shrink-0 text-[11px] font-bold text-gray-400 px-2.5 py-1 rounded-lg bg-gray-100">
+待 ${ownerUser.baseName} 完成
+</span>
+⁠} </div> ⁠;
+}
+}).join('')}
+</div>
+`;
+container.appendChild(card);
+});
+}
+window.scrollToMyZone = function() {
+if (!currentUserId || currentUserId === 'admin') {
+showToast('請直接在下方各區點擊「📷 拍照打卡」');
+return;
+}
+const weekInfo = getTargetWeekInfo(weekOffset);
+const assign = getZoneAssignments(weekInfo.rotationIndex);
+const myZoneId = Object.keys(assign).find(z => assign[z] === currentUserId);
+const el = document.getElementById(⁠zone-card-${myZoneId}⁠);
+if (el) {
+el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+};
+window.triggerTaskPhotoCheckIn = function(zoneId, taskId) {
+pendingTaskForPhoto = { zoneId, taskId };
+const input = document.getElementById('camera-input');
+input.value = '';
+input.click();
+};
+window.handlePhotoSelected = async function(event) {
+const file = event.target.files && event.target.files[0];
+if (!file || !pendingTaskForPhoto) return;
+const { zoneId, taskId } = pendingTaskForPhoto;
+pendingTaskForPhoto = null;
+showToast('📸 正在處理並快取照片...');
+try {
+const compressedDataUrl = await compressImageToDataUrl(file, 280, 0.4);
+const weekInfo = getTargetWeekInfo(weekOffset);
+if (!appState.checkIns[weekInfo.weekKey]) {
+appState.checkIns[weekInfo.weekKey] = {};
+}
+const now = new Date();
+const timeLabel = ⁠${DAY_NAMES[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}⁠;
+const photoId = ⁠img_${Date.now()}_${Math.random().toString(36).substr(2, 4)}⁠;
+localPhotoCache[photoId] = compressedDataUrl;
+saveLocalPhotoCache();
+appState.checkIns[weekInfo.weekKey][taskId] = {
+photoId: photoId,
+photo: compressedDataUrl,
+byUserId: currentUserId,
+byName: getUserDisplayName(currentUserId),
+timeLabel
+};
+renderMainDashboard();
+await saveState();
+showToast('✅ 拍照打卡成功！');
+} catch (err) {
+console.error('拍照處理失敗:', err);
+showToast('⚠️ 照片處理失敗，請再試一次');
+}
+};
+function compressImageToDataUrl(file, maxWidth = 280, quality = 0.4) {
+return new Promise((resolve, reject) => {
+const reader = new FileReader();
+reader.onload = (e) => {
+const img = new Image();
+img.onload = () => {
+const canvas = document.createElement('canvas');
+let width = img.width;
+let height = img.height;
+if (width > maxWidth) {
+height = Math.round((height * maxWidth) / width);
+width = maxWidth;
+}
+canvas.width = width;
+canvas.height = height;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, width, height);
+resolve(canvas.toDataURL('image/jpeg', quality));
+};
+img.onerror = reject;
+img.src = e.target.result;
+};
+reader.onerror = reject;
+reader.readAsDataURL(file);
+});
+}
+window.openPhotoLightbox = function(zoneId, taskId) {
+const weekInfo = getTargetWeekInfo(weekOffset);
+const weekChecks = appState.checkIns[weekInfo.weekKey] || {};
+const record = weekChecks[taskId];
+if (!record) return;
+const photoData = record.photo || localPhotoCache[record.photoId];
+const zoneMeta = ZONES_META.find(z => z.id === zoneId);
+const task = (appState.tasks[zoneId] || []).find(t => t.id === taskId);
+document.getElementById('lightbox-title').textContent = ⁠${zoneMeta ? zoneMeta.name : ''} - ${task ? task.name : ''}⁠;
+document.getElementById('lightbox-meta').textContent = ⁠由 ${record.byName} 打卡於 ${record.timeLabel}⁠;
+document.getElementById('lightbox-img').src = photoData || '';
+const actionsEl = document.getElementById('lightbox-actions');
+const canDelete = currentUserId === 'admin' || currentUserId === record.byUserId;
+if (canDelete) {
+actionsEl.innerHTML = ⁠<button onclick="deleteCheckInRecord('${taskId}')" class="px-3.5 py-2 rounded-xl border-2 border-ink bg-softCoral text-white font-black text-xs active:scale-95"> 🗑️ 刪除照片並取消打卡 </button>⁠;
+} else {
+actionsEl.innerHTML = '';
+}
+document.getElementById('photo-lightbox').classList.remove('hidden');
+};
+window.closePhotoLightbox = function() {
+document.getElementById('photo-lightbox').classList.add('hidden');
+};
+window.deleteCheckInRecord = async function(taskId) {
+const weekInfo = getTargetWeekInfo(weekOffset);
+if (appState.checkIns[weekInfo.weekKey]) {
+delete appState.checkIns[weekInfo.weekKey][taskId];
+}
+closePhotoLightbox();
+renderMainDashboard();
+await saveState();
+showToast('🗑️ 已取消該項打卡');
+};
+window.openUserSettingsModal = function() {
+if (!currentUserId || currentUserId === 'admin') return;
+const u = appState.users[currentUserId];
+document.getElementById('setting-nickname-input').value = u.nickname || '';
+document.getElementById('setting-pin-toggle').checked = !!u.usePin;
+document.getElementById('setting-pin-input').value = u.pin || '';
+togglePinInputArea();
+const faceDesc = document.getElementById('faceid-status-desc');
+faceDesc.textContent = u.faceIdCredId
+? '✅ 已綁定此手機的 Face ID 解鎖'
+: '點擊右側綁定本機生物辨識';
+document.getElementById('user-settings-modal').classList.remove('hidden');
+};
+window.closeUserSettingsModal = function() {
+document.getElementById('user-settings-modal').classList.add('hidden');
+};
+window.togglePinInputArea = function() {
+const checked = document.getElementById('setting-pin-toggle').checked;
+const box = document.getElementById('setting-pin-box');
+if (checked) {
+box.classList.remove('hidden');
+} else {
+box.classList.add('hidden');
+}
+};
+window.saveUserSettings = async function() {
+if (!currentUserId || currentUserId === 'admin') return;
+const u = appState.users[currentUserId];
+const usePin = document.getElementById('setting-pin-toggle').checked;
+const pinVal = document.getElementById('setting-pin-input').value.trim();
+if (usePin && !/^\d{4}$/.test(pinVal)) {
+showToast('⚠️ 四位數密碼必須輸入 4 個數字');
+return;
+}
+u.nickname = document.getElementById('setting-nickname-input').value.trim();
+u.usePin = usePin;
+u.pin = usePin ? pinVal : '';
+await saveState();
+closeUserSettingsModal();
+renderMainDashboard();
+showToast('✅ 個人設定已儲存！');
+};
+window.openAdminPanelModal = function() {
+document.getElementById('admin-notify-day').value = appState.admin.notifyDay;
+document.getElementById('admin-notify-time').value = appState.admin.notifyTime;
+document.getElementById('admin-notify-msg').value = appState.admin.notifyMessage;
+document.getElementById('admin-start-date').value = appState.admin.startDate;
+document.getElementById('admin-pin-input').value = appState.admin.pin;
+renderAdminTasksList();
+document.getElementById('admin-panel-modal').classList.remove('hidden');
+};
+window.closeAdminPanelModal = function() {
+document.getElementById('admin-panel-modal').classList.add('hidden');
+};
+function renderAdminTasksList() {
+const container = document.getElementById('admin-tasks-list');
+container.innerHTML = '';
+ZONES_META.forEach((zone) => {
+const zTasks = appState.tasks[zone.id] || [];
+const groupDiv = document.createElement('div');
+groupDiv.className = 'p-2.5 rounded-xl bg-gray-50 border border-gray-200';
+groupDiv.innerHTML = ⁠<p class="text-xs font-black text-ink mb-1.5">${zone.icon} ${zone.name}（${zTasks.length} 項）</p> <div class="flex flex-wrap gap-1.5"> ${zTasks.map(t =>⁠
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-ink text-xs font-bold">
+${t.name}
+<button onclick="adminRemoveTask('${zone.id}', '${t.id}')" class="text-red-500 font-black ml-1 hover:scale-110">✕</button>
+</span>
+⁠).join('')} </div> ⁠;
+container.appendChild(groupDiv);
+});
+}
+window.adminAddTask = async function() {
+const zoneId = document.getElementById('admin-new-task-zone').value;
+const input = document.getElementById('admin-new-task-name');
+const name = input.value.trim();
+if (!name) {
+showToast('請輸入細項名稱');
+return;
+}
+const newId = ⁠${zoneId[0]}_${Date.now()}⁠;
+appState.tasks[zoneId].push({ id: newId, name });
+input.value = '';
+await saveState();
+renderAdminTasksList();
+renderMainDashboard();
+showToast(⁠✅ 已新增「${name}」並同步⁠);
+};
+window.adminRemoveTask = async function(zoneId, taskId) {
+if (appState.tasks[zoneId].length <= 1) {
+showToast('⚠️ 每個區域至少要保留 1 個打掃細項');
+return;
+}
+appState.tasks[zoneId] = appState.tasks[zoneId].filter(t => t.id !== taskId);
+await saveState();
+renderAdminTasksList();
+renderMainDashboard();
+showToast('🗑️ 已移除該細項');
+};
+window.resetCurrentWeekChecks = async function() {
+const weekInfo = getTargetWeekInfo(weekOffset);
+appState.checkIns[weekInfo.weekKey] = {};
+await saveState();
+renderMainDashboard();
+showToast('🔄 已清空本週所有打卡紀錄');
+};
+window.saveAdminSettings = async function() {
+const newPin = document.getElementById('admin-pin-input').value.trim();
+if (!/^\d{4}$/.test(newPin)) {
+showToast('⚠️ 管理員密碼必須是 4 位數字');
+return;
+}
+appState.admin.notifyDay = document.getElementById('admin-notify-day').value;
+appState.admin.notifyTime = document.getElementById('admin-notify-time').value || '20:00';
+appState.admin.notifyMessage = document.getElementById('admin-notify-msg').value.trim() || '記得完成本週打掃並拍照打卡！';
+appState.admin.startDate = document.getElementById('admin-start-date').value || getCurrentMondayISO();
+appState.admin.pin = newPin;
+await saveState();
+closeAdminPanelModal();
+renderMainDashboard();
+showToast('👑 管理員設定已全部儲存並同步！');
+};
+window.openReminderModal = function() {
+const dayLabel = DAY_NAMES[Number(appState.admin.notifyDay)];
+document.getElementById('reminder-modal-schedule').textContent =
+⁠每${dayLabel} ${appState.admin.notifyTime}⁠;
+document.getElementById('reminder-modal-message').textContent =
+⁠「${appState.admin.notifyMessage}」⁠;
+document.getElementById('reminder-modal').classList.remove('hidden');
+};
+window.closeReminderModal = function() {
+document.getElementById('reminder-modal').classList.add('hidden');
+};
+window.downloadIphoneCalendarReminder = function() {
+const targetDay = Number(appState.admin.notifyDay);
+const icsDays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const [hh, mm] = (appState.admin.notifyTime || '20:00').split(':');
+const now = new Date();
+const diff = (targetDay - now.getDay() + 7) % 7;
+const nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+const y = nextDate.getFullYear();
+const m = String(nextDate.getMonth() + 1).padStart(2, '0');
+const d = String(nextDate.getDate()).padStart(2, '0');
+const dtStart = ⁠${y}${m}${d}T${hh}${mm}00⁠;
+const icsContent = [
+'BEGIN:VCALENDAR',
+'VERSION:2.0',
+'PRODID:-//ThreeRoommatesCleaning//ZH',
+'BEGIN:VEVENT',
+⁠DTSTART:${dtStart}⁠,
+⁠RRULE:FREQ=WEEKLY;BYDAY=${icsDays[targetDay]}⁠,
+'SUMMARY:🧹 三人合租打掃拍照打卡時間！',
+⁠DESCRIPTION:${appState.admin.notifyMessage}⁠,
+'BEGIN:VALARM',
+'TRIGGER:-PT0M',
+'ACTION:DISPLAY',
+⁠DESCRIPTION:${appState.admin.notifyMessage}⁠,
+'END:VALARM',
+'END:VEVENT',
+'END:VCALENDAR'
+].join('\r\n');
+const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'weekly-cleaning-reminder.ics';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+showToast('📅 已產生每週提醒，請點「加入行事曆」');
+};
+window.requestBrowserNotification = async function() {
+if (!('Notification' in window)) {
+showToast('⚠️ 建議使用上方「加入 iPhone 行事曆」最準時！');
+return;
+}
+const perm = await Notification.requestPermission();
+if (perm === 'granted') {
+new Notification('🧹 三人合租打掃輪值表', {
+body: appState.admin.notifyMessage
+});
+showToast('✅ 已發送測試通知！');
+} else {
+showToast('⚠️ 通知權限未開啟，建議直接加入 iPhone 行事曆');
+}
+};
+window.openScheduleOverviewModal = function() {
+const listEl = document.getElementById('schedule-preview-list');
+listEl.innerHTML = '';
+for (let i = 0; i < 6; i++) {
+const info = getTargetWeekInfo(i);
+const assign = getZoneAssignments(info.rotationIndex);
+const isThisWeek = i === 0;
+const row = document.createElement('div');
+row.className = ⁠neo-card-sm p-3 ${isThisWeek ? 'bg-warmTint' : 'bg-white'}⁠;
+row.innerHTML = ⁠<div class="flex items-center justify-between mb-1.5"> <span class="text-xs font-black text-ink">${isThisWeek ? '⭐ 本週' :⁠第 +${i} 週⁠}（${info.dateRangeLabel}）</span> </div> <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold"> <div class="p-1.5 rounded-lg bg-sunYellow/30 border border-ink"> 🍳 廚房<br><span class="font-black text-ink">${getUserDisplayName(assign.kitchen)}</span> </div> <div class="p-1.5 rounded-lg bg-skyBlue/30 border border-ink"> 🚿 浴室<br><span class="font-black text-ink">${getUserDisplayName(assign.bathroom)}</span> </div> <div class="p-1.5 rounded-lg bg-softCoral/30 border border-ink"> 🛋️ 客廳<br><span class="font-black text-ink">${getUserDisplayName(assign.living)}</span> </div> </div> ⁠;
+listEl.appendChild(row);
+}
+document.getElementById('schedule-modal').classList.remove('hidden');
+};
+window.openScheduleOverviewModal = function() {
+document.getElementById('schedule-modal').classList.remove('hidden');
+};
+window.closeScheduleOverviewModal = function() {
+document.getElementById('schedule-modal').classList.add('hidden');
+};
+let toastTimer = null;
+function showToast(msg) {
+const toast = document.getElementById('toast');
+const inner = document.getElementById('toast-inner');
+inner.textContent = msg;
+toast.classList.remove('opacity-0', '-translate-y-2');
+toast.classList.add('opacity-100', 'translate-y-0');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => {
+toast.classList.remove('opacity-100', 'translate-y-0');
+toast.classList.add('opacity-0', '-translate-y-2');
+}, 2600);
+}
+window.onload = function () {
+renderLoginButtons();
+initFirebaseRealtimeListener();
+};
+</script>
 </body>
 </html>
