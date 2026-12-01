@@ -473,9 +473,6 @@ storageBucket: "nocleannolife.firebasestorage.app",
 messagingSenderId: "387560881650",
 appId: "1:387560881650:web:a34bffd0335b4f0f173f6b"
 };
-const firebaseApp = initializeApp(firebaseConfig);
-const db = getFirestore(firebaseApp);
-const STATE_DOC_REF = doc(db, "cleaning_app", "shared_state");
 const ZONES_META = [
 { id: 'kitchen', name: '廚房', icon: '🍳', colorClass: 'bg-sunYellow', underline: 'underline-yellow' },
 { id: 'bathroom', name: '浴室', icon: '🚿', colorClass: 'bg-skyBlue', underline: 'underline-blue' },
@@ -536,6 +533,8 @@ let secretTapCount = 0;
 let secretTapTimer = null;
 let pinModalTarget = null;
 let currentPinBuffer = '';
+let db = null;
+let STATE_DOC_REF = null;
 function loadLocalState() {
 try {
 const saved = localStorage.getItem('cleaning_duty_app_v4');
@@ -570,14 +569,7 @@ function saveLocalPhotoCache() {
 try {
 localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
 } catch (e) {
-console.warn('本機照片快取超出容量，清理較舊照片:', e);
-const keys = Object.keys(localPhotoCache);
-if (keys.length > 30) {
-for (let i = 0; i < keys.length - 30; i++) {
-delete localPhotoCache[keys[i]];
-}
-localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
-}
+console.warn('本機照片快取超出容量:', e);
 }
 }
 async function saveState() {
@@ -596,8 +588,9 @@ wMap[tId].photo = null;
 });
 localStorage.setItem('cleaning_duty_app_v4', JSON.stringify(lightState));
 } catch (e) {
-console.warn('本機快取略過:', e);
+console.warn('本機快取儲存失敗:', e);
 }
+if (db && STATE_DOC_REF) {
 try {
 const cloudPayload = JSON.parse(JSON.stringify(appState));
 Object.keys(cloudPayload.checkIns).forEach(wKey => {
@@ -613,10 +606,14 @@ await setDoc(STATE_DOC_REF, cloudPayload);
 console.error('同步到 Firebase 失敗:', e);
 }
 }
+}
 function initFirebaseRealtimeListener() {
 const dot = document.getElementById('cloud-status-dot');
 const text = document.getElementById('cloud-status-text');
 try {
+const firebaseApp = initializeApp(firebaseConfig);
+db = getFirestore(firebaseApp);
+STATE_DOC_REF = doc(db, "cleaning_app", "shared_state");
 onSnapshot(STATE_DOC_REF, async (docSnap) => {
 if (dot && text) {
 dot.className = 'w-2 h-2 rounded-full bg-green-500';
@@ -662,19 +659,15 @@ await saveState();
 }, (error) => {
 console.error('Firebase 監聽錯誤:', error);
 if (dot && text) {
-dot.className = 'w-2 h-2 rounded-full bg-red-500';
-if (error.code === 'permission-denied') {
-text.textContent = '權限被拒（請檢查 Firebase 規則）';
-} else {
-text.textContent = '雲端連線失敗（請檢查網路）';
-}
+dot.className = 'w-2 h-2 rounded-full bg-orange-400';
+text.textContent = '使用本機離線模式';
 }
 });
 } catch (err) {
 console.error('Firebase 初始化失敗:', err);
 if (dot && text) {
-dot.className = 'w-2 h-2 rounded-full bg-red-500';
-text.textContent = '雲端初始化失敗';
+dot.className = 'w-2 h-2 rounded-full bg-orange-400';
+text.textContent = '使用本機離線模式';
 }
 }
 }
@@ -1026,7 +1019,7 @@ card.innerHTML = `
 ￼
 ￼
 ￼
-￼{getUserDisplayName(ownerId)}</span>
+負責人：<span class="font-black text-ink">{getUserDisplayName(ownerId)}</span>
 </p>
 </div>
 </div>
@@ -1366,9 +1359,6 @@ listEl.appendChild(row);
 }
 document.getElementById('schedule-modal').classList.remove('hidden');
 };
-window.openScheduleOverviewModal = function() {
-document.getElementById('schedule-modal').classList.remove('hidden');
-};
 window.closeScheduleOverviewModal = function() {
 document.getElementById('schedule-modal').classList.add('hidden');
 };
@@ -1385,10 +1375,10 @@ toast.classList.remove('opacity-100', 'translate-y-0');
 toast.classList.add('opacity-0', '-translate-y-2');
 }, 2600);
 }
-window.onload = function () {
+// 立即渲染本機畫面，確保永遠不會卡住
 renderLoginButtons();
-initFirebaseRealtimeListener();
-};
+// 背景嘗試連線 Firebase
+setTimeout(initFirebaseRealtimeListener, 50);
 </script>
 </body>
 </html>
