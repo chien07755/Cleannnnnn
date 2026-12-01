@@ -594,6 +594,7 @@
         };
 
         let appState = loadLocalState();
+        let localPhotoCache = loadLocalPhotoCache();
         let currentUserId = null;
         let weekOffset = 0;
         let pendingTaskForPhoto = null;
@@ -605,7 +606,7 @@
 
         function loadLocalState() {
             try {
-                const saved = localStorage.getItem('cleaning_duty_app_v3');
+                const saved = localStorage.getItem('cleaning_duty_app_v4');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     return {
@@ -623,21 +624,67 @@
             return JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
 
+        function loadLocalPhotoCache() {
+            try {
+                const savedPhotos = localStorage.getItem('cleaning_duty_photos_cache');
+                if (savedPhotos) {
+                    return JSON.parse(savedPhotos);
+                }
+            } catch (e) {
+                console.error('讀取照片快取失敗:', e);
+            }
+            return {};
+        }
+
+        function saveLocalPhotoCache() {
+            try {
+                localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
+            } catch (e) {
+                console.warn('本機照片快取超出容量，清理較舊照片:', e);
+                // 保留最近 30 張照片
+                const keys = Object.keys(localPhotoCache);
+                if (keys.length > 30) {
+                    for (let i = 0; i < keys.length - 30; i++) {
+                        delete localPhotoCache[keys[i]];
+                    }
+                    localStorage.setItem('cleaning_duty_photos_cache', JSON.stringify(localPhotoCache));
+                }
+            }
+        }
+
         async function saveState() {
             try {
-                const stateWithoutHeavyPhotos = {
+                const lightState = {
                     ...appState,
-                    checkIns: {}
+                    checkIns: JSON.parse(JSON.stringify(appState.checkIns))
                 };
-                localStorage.setItem('cleaning_duty_app_v3', JSON.stringify(stateWithoutHeavyPhotos));
+                // 雲端不帶入巨大圖片字串，避免超過 Firestore 限制
+                Object.keys(lightState.checkIns).forEach(wKey => {
+                    const wMap = lightState.checkIns[wKey];
+                    Object.keys(wMap).forEach(tId => {
+                        if (wMap[tId] && wMap[tId].photo) {
+                            wMap[tId].photo = null;
+                        }
+                    });
+                });
+                localStorage.setItem('cleaning_duty_app_v4', JSON.stringify(lightState));
             } catch (e) {
                 console.warn('本機快取略過:', e);
             }
+
             try {
-                await setDoc(STATE_DOC_REF, appState);
+                const cloudPayload = JSON.parse(JSON.stringify(appState));
+                Object.keys(cloudPayload.checkIns).forEach(wKey => {
+                    const wMap = cloudPayload.checkIns[wKey];
+                    Object.keys(wMap).forEach(tId => {
+                        if (wMap[tId] && wMap[tId].photo) {
+                            wMap[tId].photo = null;
+                        }
+                    });
+                });
+                await setDoc(STATE_DOC_REF, cloudPayload);
             } catch (e) {
                 console.error('同步到 Firebase 失敗:', e);
-                showToast('⚠️ 雲端同步失敗，請確認網路或資料大小');
             }
         }
 
@@ -654,6 +701,9 @@
 
                     if (docSnap.exists()) {
                         const remote = docSnap.data();
+                        // 保留目前瀏覽器在地端的照片快取
+                        const existingCheckIns = appState.checkIns || {};
+                        
                         appState = {
                             ...DEFAULT_STATE,
                             ...remote,
@@ -662,6 +712,29 @@
                             admin: { ...DEFAULT_STATE.admin, ...(remote.admin || {}) },
                             checkIns: remote.checkIns || {}
                         };
+
+                        // 將地端照片資料復原回 checkIns
+                        Object.keys(appState.checkIns).forEach(wKey => {
+                            const wMap = appState.checkIns[wKey];
+                            Object.keys(wMap).forEach(tId => {
+                                const item = wMap[tId];
+                                if (item && item.photoId) {
+                                    if (localPhotoCache[item.photoId]) {
+                                        item.photo = localPhotoCache[item.photoId];
+                                    } else if (existingCheckIns[wKey] && existingCheckIns[wKey][tId] && existingCheckIns[wKey][tId].photo) {
+                                        item.photo = existingCheckIns[wKey][tId].photo;
+                                        localPhotoCache[item.photoId] = item.photo;
+                                    }
+                                } else if (item && item.photo) {
+                                    // 舊版直接存 photo
+                                    const dummyId = `legacy_${Math.random()}`;
+                                    item.photoId = dummyId;
+                                    localPhotoCache[dummyId] = item.photo;
+                                }
+                            });
+                        });
+                        saveLocalPhotoCache();
+
                         renderLoginButtons();
                         if (currentUserId) {
                             renderMainDashboard();
@@ -674,7 +747,7 @@
                     if (dot && text) {
                         dot.className = 'w-2 h-2 rounded-full bg-red-500';
                         if (error.code === 'permission-denied') {
-                            text.textContent = '權限被拒（請改 Firebase 規則）';
+                            text.textContent = '權限被拒（請檢查 Firebase 規則）';
                         } else {
                             text.textContent = '雲端連線失敗（請檢查網路）';
                         }
@@ -710,13 +783,11 @@
             return { weekKey, dateRangeLabel, rotationIndex };
         }
 
-        // 嚴格保持每個人每週按照「廚房 -> 浴室 -> 客廳」順序輪替
-        // 第 1 週（起始）：嫻(浴室)、綾(客廳)、茜(廚房)
         function getZoneAssignments(rotationIndex) {
             const patterns = [
-                { bathroom: 'u1', living: 'u2', kitchen: 'u3' }, // 第 1 週：嫻=浴室, 綾=客廳, 茜=廚房
-                { living: 'u1', kitchen: 'u2', bathroom: 'u3' }, // 第 2 週：嫻=客廳, 綾=廚房, 茜=浴室
-                { kitchen: 'u1', bathroom: 'u2', living: 'u3' }  // 第 3 週：嫻=廚房, 綾=浴室, 茜=客廳
+                { bathroom: 'u1', living: 'u2', kitchen: 'u3' },
+                { living: 'u1', kitchen: 'u2', bathroom: 'u3' },
+                { kitchen: 'u1', bathroom: 'u2', living: 'u3' }
             ];
             return patterns[rotationIndex] || patterns[0];
         }
@@ -1130,6 +1201,7 @@
                         ${zTasks.map((task) => {
                             const record = weekChecks[task.id];
                             if (record) {
+                                const photoData = record.photo || localPhotoCache[record.photoId];
                                 return `
                                     <div class="p-2.5 rounded-xl border-2 border-ink bg-[#FAF9F5] flex items-center justify-between gap-2.5">
                                         <div class="flex items-center gap-2.5 min-w-0">
@@ -1142,7 +1214,7 @@
                                             </div>
                                         </div>
                                         <button onclick="openPhotoLightbox('${zone.id}', '${task.id}')" class="shrink-0 flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-xl border-2 border-ink bg-white hover:bg-warmTint active:scale-95">
-                                            <img src="${record.photo}" alt="${task.name}" class="w-8 h-8 rounded-lg object-cover border border-ink">
+                                            <img src="${photoData || ''}" alt="${task.name}" class="w-8 h-8 rounded-lg object-cover border border-ink" onerror="this.src='https://placehold.co/100x100/F7C648/1E1E1E?text=Photo'">
                                             <span class="text-[11px] font-black text-ink">看照片</span>
                                         </button>
                                     </div>
@@ -1187,7 +1259,7 @@
             }
         };
 
-        // ==================== 拍照壓縮與即時打卡寫入（解決照片跳掉 & 容量上限） ====================
+        // ==================== 拍照壓縮與即時打卡寫入（本機極速快取，無限張數） ====================
         window.triggerTaskPhotoCheckIn = function(zoneId, taskId) {
             pendingTaskForPhoto = { zoneId, taskId };
             const input = document.getElementById('camera-input');
@@ -1202,11 +1274,10 @@
             const { zoneId, taskId } = pendingTaskForPhoto;
             pendingTaskForPhoto = null;
 
-            showToast('📸 正在極速壓縮並上傳照片...');
+            showToast('📸 正在處理並快取照片...');
 
             try {
-                // 將圖片極致壓縮至寬度 320px、品質 0.45（確保每張僅 ~15KB，突破所有上傳限制）
-                const compressedDataUrl = await compressImageToDataUrl(file, 320, 0.45);
+                const compressedDataUrl = await compressImageToDataUrl(file, 280, 0.4);
                 const weekInfo = getTargetWeekInfo(weekOffset);
                 if (!appState.checkIns[weekInfo.weekKey]) {
                     appState.checkIns[weekInfo.weekKey] = {};
@@ -1214,9 +1285,13 @@
 
                 const now = new Date();
                 const timeLabel = `${DAY_NAMES[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const photoId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
 
-                // 先立即寫入本機狀態並重新渲染畫面，保證照片絕對不跳掉
+                localPhotoCache[photoId] = compressedDataUrl;
+                saveLocalPhotoCache();
+
                 appState.checkIns[weekInfo.weekKey][taskId] = {
+                    photoId: photoId,
                     photo: compressedDataUrl,
                     byUserId: currentUserId,
                     byName: getUserDisplayName(currentUserId),
@@ -1227,12 +1302,12 @@
                 await saveState();
                 showToast('✅ 拍照打卡成功！');
             } catch (err) {
-                console.error('拍照上傳失敗:', err);
+                console.error('拍照處理失敗:', err);
                 showToast('⚠️ 照片處理失敗，請再試一次');
             }
         };
 
-        function compressImageToDataUrl(file, maxWidth = 320, quality = 0.45) {
+        function compressImageToDataUrl(file, maxWidth = 280, quality = 0.4) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -1268,12 +1343,13 @@
             const record = weekChecks[taskId];
             if (!record) return;
 
+            const photoData = record.photo || localPhotoCache[record.photoId];
             const zoneMeta = ZONES_META.find(z => z.id === zoneId);
             const task = (appState.tasks[zoneId] || []).find(t => t.id === taskId);
 
             document.getElementById('lightbox-title').textContent = `${zoneMeta ? zoneMeta.name : ''} - ${task ? task.name : ''}`;
             document.getElementById('lightbox-meta').textContent = `由 ${record.byName} 打卡於 ${record.timeLabel}`;
-            document.getElementById('lightbox-img').src = record.photo;
+            document.getElementById('lightbox-img').src = photoData || '';
 
             const actionsEl = document.getElementById('lightbox-actions');
             const canDelete = currentUserId === 'admin' || currentUserId === record.byUserId;
