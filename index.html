@@ -624,7 +624,6 @@
         }
 
         async function saveState() {
-            // 僅將不含龐大照片的設定與文字資料存入本機快取，避免突破瀏覽器 5MB 上限
             try {
                 const stateWithoutHeavyPhotos = {
                     ...appState,
@@ -643,90 +642,644 @@
         }
 
         function initFirebaseRealtimeListener() {
-// ... existing code ... -->
-                    appState = {
-                        ...DEFAULT_STATE,
-                        ...remote,
-                        users: { ...DEFAULT_STATE.users, ...(remote.users || {}) },
-                        tasks: { ...DEFAULT_STATE.tasks, ...(remote.tasks || {}) },
-                        admin: { ...DEFAULT_STATE.admin, ...(remote.admin || {}) },
-                        checkIns: remote.checkIns || {}
-                    };
-                    renderLoginButtons();
-                    if (currentUserId) {
-                        renderMainDashboard();
-                    }
-                } else {
-// ... existing code ... -->
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = async function () {
-                    const canvas = document.createElement('canvas');
-                    // 調整為 420px 並適度壓縮，讓 15 張照片全部存進同一份 Firebase 文件也不會超過 1MB 上限
-                    const maxWidth = 420;
-                    let width = img.width;
-                    let height = img.height;
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
 
-                    if (width > maxWidth) {
-                        height = Math.round((height * maxWidth) / width);
-                        width = maxWidth;
+            try {
+                onSnapshot(STATE_DOC_REF, async (docSnap) => {
+                    if (dot && text) {
+                        dot.className = 'w-2 h-2 rounded-full bg-green-500';
+                        text.textContent = '三機雲端即時同步中';
                     }
 
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.55);
-                    const weekInfo = getTargetWeekInfo(weekOffset);
-                    if (!appState.checkIns[weekInfo.weekKey]) {
-                        appState.checkIns[weekInfo.weekKey] = {};
+                    if (docSnap.exists()) {
+                        const remote = docSnap.data();
+                        appState = {
+                            ...DEFAULT_STATE,
+                            ...remote,
+                            users: { ...DEFAULT_STATE.users, ...(remote.users || {}) },
+                            tasks: { ...DEFAULT_STATE.tasks, ...(remote.tasks || {}) },
+                            admin: { ...DEFAULT_STATE.admin, ...(remote.admin || {}) },
+                            checkIns: remote.checkIns || {}
+                        };
+                        renderLoginButtons();
+                        if (currentUserId) {
+                            renderMainDashboard();
+                        }
+                    } else {
+                        await saveState();
                     }
-
-                    const now = new Date();
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    const timestamp = `${DAY_NAMES[now.getDay()]} ${hh}:${mm}`;
-
-                    // 直接先寫入本機狀態並立刻重新渲染畫面，避免雲端回傳延遲導致照片瞬間消失
-                    appState.checkIns[weekInfo.weekKey][taskId] = {
-                        photo: compressedDataUrl,
-                        timestamp,
-                        byUserId: currentUserId
-                    };
-
-                    renderMainDashboard();
-                    showToast('📸 拍照打卡成功！正在同步至雲端...');
-
-                    // 同步到 Firebase
-                    await saveState();
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+                }, (error) => {
+                    console.error('Firebase 監聽錯誤:', error);
+                    if (dot && text) {
+                        dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                        if (error.code === 'permission-denied') {
+                            text.textContent = '權限被拒（請改 Firebase 規則）';
+                        } else {
+                            text.textContent = '雲端連線失敗（請檢查網路）';
+                        }
+                    }
+                });
+            } catch (err) {
+                console.error('Firebase 初始化失敗:', err);
+                if (dot && text) {
+                    dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                    text.textContent = '雲端初始化失敗';
+                }
+            }
         }
 
-        window.openPhotoLightbox = function(weekKey, zoneId, taskId) {
-            const record = (appState.checkIns[weekKey] || {})[taskId];
+        // ==================== 輪值週次與排班邏輯 ====================
+        function getTargetWeekInfo(offset = 0) {
+            const now = new Date();
+            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset * 7);
+            const day = target.getDay();
+            const diffToMonday = target.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(target.getFullYear(), target.getMonth(), diffToMonday);
+            const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+            const weekKey = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+            const dateRangeLabel = `${monday.getMonth() + 1}/${monday.getDate()} ~ ${sunday.getMonth() + 1}/${sunday.getDate()}`;
+
+            const startParts = (appState.admin.startDate || getCurrentMondayISO()).split('-').map(Number);
+            const startMonday = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+            const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+            const rawWeeksDiff = Math.round((monday.getTime() - startMonday.getTime()) / msPerWeek);
+            const rotationIndex = ((rawWeeksDiff % 3) + 3) % 3;
+
+            return { weekKey, dateRangeLabel, rotationIndex };
+        }
+
+        // 嚴格保持每個人每週按照「廚房 -> 浴室 -> 客廳」順序輪替
+        // 第 1 週（起始）：嫻(浴室)、綾(客廳)、茜(廚房)
+        function getZoneAssignments(rotationIndex) {
+            const patterns = [
+                { bathroom: 'u1', living: 'u2', kitchen: 'u3' }, // 第 1 週：嫻=浴室, 綾=客廳, 茜=廚房
+                { living: 'u1', kitchen: 'u2', bathroom: 'u3' }, // 第 2 週：嫻=客廳, 綾=廚房, 茜=浴室
+                { kitchen: 'u1', bathroom: 'u2', living: 'u3' }  // 第 3 週：嫻=廚房, 綾=浴室, 茜=客廳
+            ];
+            return patterns[rotationIndex] || patterns[0];
+        }
+
+        function getUserDisplayName(uid) {
+            if (uid === 'admin') return '👑 管理員';
+            const u = appState.users[uid];
+            if (!u) return '未知';
+            return u.nickname && u.nickname.trim() ? `${u.baseName}（${u.nickname.trim()}）` : u.baseName;
+        }
+
+        // ==================== 登入畫面與密碼 / Face ID 驗證 ====================
+        function renderLoginButtons() {
+            const now = new Date();
+            const dateLabel = document.getElementById('login-date-label');
+            if (dateLabel) {
+                dateLabel.textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 ${DAY_NAMES[now.getDay()]}`;
+            }
+
+            const container = document.getElementById('roommate-buttons-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const weekInfo = getTargetWeekInfo(0);
+            const assign = getZoneAssignments(weekInfo.rotationIndex);
+
+            ['u1', 'u2', 'u3'].forEach((uid) => {
+                const u = appState.users[uid];
+                const myZoneId = Object.keys(assign).find(z => assign[z] === uid);
+                const zoneMeta = ZONES_META.find(z => z.id === myZoneId);
+                const hasLock = u.usePin || u.faceIdCredId;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => attemptUserLogin(uid);
+                btn.className = 'w-full neo-btn p-4 rounded-2xl bg-white hover:bg-warmTint flex items-center justify-between text-left group';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl border-2 border-ink flex items-center justify-center text-2xl font-black shrink-0" style="background-color: ${u.color}">
+                            ${u.baseName}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-lg font-black text-ink">${getUserDisplayName(uid)}</span>
+                                ${hasLock ? '<span class="text-xs px-1.5 py-0.5 rounded-md bg-gray-100 border border-ink font-extrabold">🔒</span>' : ''}
+                            </div>
+                            <p class="text-xs font-extrabold text-gray-600 mt-1">
+                                本週負責：<span class="${zoneMeta.underline} text-ink">${zoneMeta.icon} ${zoneMeta.name}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl border-2 border-ink bg-gray-50 group-hover:bg-sunYellow flex items-center justify-center font-black text-sm transition-colors">
+                        →
+                    </span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        window.handleSecretTitleTap = function() {
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            secretTapTimer = setTimeout(() => {
+                secretTapCount = 0;
+            }, 1800);
+
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openPinModalForTarget('admin');
+            }
+        };
+
+        window.attemptUserLogin = function(uid) {
+            const u = appState.users[uid];
+            if (u.usePin || u.faceIdCredId) {
+                openPinModalForTarget(uid);
+            } else {
+                completeLogin(uid);
+            }
+        };
+
+        function completeLogin(uid) {
+            currentUserId = uid;
+            weekOffset = 0;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.remove('hidden');
+
+            const adminBanner = document.getElementById('admin-banner');
+            const settingsNavBtn = document.getElementById('settings-nav-btn');
+            if (uid === 'admin') {
+                adminBanner.classList.remove('hidden');
+                settingsNavBtn.classList.add('hidden');
+            } else {
+                adminBanner.classList.add('hidden');
+                settingsNavBtn.classList.remove('hidden');
+            }
+
+            renderMainDashboard();
+        }
+
+        window.logout = function() {
+            currentUserId = null;
+            document.getElementById('main-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            renderLoginButtons();
+        };
+
+        function openPinModalForTarget(target) {
+            pinModalTarget = target;
+            currentPinBuffer = '';
+            updatePinDotsUI();
+
+            const avatar = document.getElementById('pin-modal-avatar');
+            const title = document.getElementById('pin-modal-title');
+            const subtitle = document.getElementById('pin-modal-subtitle');
+            const faceIdBtn = document.getElementById('pin-faceid-btn');
+
+            if (target === 'admin') {
+                avatar.textContent = '👑';
+                avatar.style.backgroundColor = '#F7C648';
+                title.textContent = '管理員安全驗證';
+                subtitle.textContent = '請輸入 4 位數管理員密碼（預設 0000）';
+                faceIdBtn.classList.add('hidden');
+            } else {
+                const u = appState.users[target];
+                avatar.textContent = u.baseName;
+                avatar.style.backgroundColor = u.color;
+                title.textContent = `${getUserDisplayName(target)} 身分驗證`;
+                subtitle.textContent = u.usePin ? '請輸入 4 位數密碼或使用 Face ID' : '請點擊下方使用 Face ID 解鎖';
+                if (u.faceIdCredId) {
+                    faceIdBtn.classList.remove('hidden');
+                } else {
+                    faceIdBtn.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('pin-modal').classList.remove('hidden');
+        }
+
+        window.closePinModal = function() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            currentPinBuffer = '';
+        };
+
+        window.pressPinDigit = function(digit) {
+            if (currentPinBuffer.length >= 4) return;
+            currentPinBuffer += digit;
+            updatePinDotsUI();
+
+            if (currentPinBuffer.length === 4) {
+                setTimeout(() => verifyPinBuffer(), 120);
+            }
+        };
+
+        window.backspacePinDigit = function() {
+            currentPinBuffer = currentPinBuffer.slice(0, -1);
+            updatePinDotsUI();
+        };
+
+        window.clearPinDigits = function() {
+            currentPinBuffer = '';
+            updatePinDotsUI();
+        };
+
+        function updatePinDotsUI() {
+            const dots = document.querySelectorAll('#pin-dots span');
+            dots.forEach((dot, idx) => {
+                if (idx < currentPinBuffer.length) {
+                    dot.classList.remove('bg-white');
+                    dot.classList.add('bg-ink');
+                } else {
+                    dot.classList.remove('bg-ink');
+                    dot.classList.add('bg-white');
+                }
+            });
+        }
+
+        function verifyPinBuffer() {
+            const expectedPin = pinModalTarget === 'admin'
+                ? appState.admin.pin
+                : appState.users[pinModalTarget].pin;
+
+            if (currentPinBuffer === expectedPin) {
+                const target = pinModalTarget;
+                closePinModal();
+                completeLogin(target);
+            } else {
+                const dotsWrap = document.getElementById('pin-dots');
+                dotsWrap.classList.add('animate-shake');
+                showToast('❌ 密碼錯誤，請重新輸入');
+                setTimeout(() => {
+                    dotsWrap.classList.remove('animate-shake');
+                    currentPinBuffer = '';
+                    updatePinDotsUI();
+                }, 400);
+            }
+        }
+
+        // ==================== Face ID / WebAuthn 生物辨識 ====================
+        function base64ToBuf(b64) {
+            const bin = atob(b64);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return arr.buffer;
+        }
+
+        function bufToBase64(buf) {
+            const bytes = new Uint8Array(buf);
+            let str = '';
+            for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
+            return btoa(str);
+        }
+
+        window.registerFaceIdForUser = async function() {
+            if (!window.PublicKeyCredential) {
+                showToast('⚠️ 此瀏覽器不支援 Face ID，請改用四位數密碼');
+                return;
+            }
+            try {
+                const u = appState.users[currentUserId];
+                const challenge = crypto.getRandomValues(new Uint8Array(32));
+                const userIdBytes = new TextEncoder().encode(u.id);
+
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: '三人合租打掃輪值表' },
+                        user: {
+                            id: userIdBytes,
+                            name: u.baseName,
+                            displayName: getUserDisplayName(u.id)
+                        },
+                        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: 'platform',
+                            userVerification: 'required'
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (cred) {
+                    u.faceIdCredId = bufToBase64(cred.rawId);
+                    await saveState();
+                    document.getElementById('faceid-status-desc').textContent = '✅ 已成功綁定此裝置的 Face ID';
+                    showToast('👤 Face ID 綁定成功！');
+                }
+            } catch (e) {
+                console.error('Face ID 綁定失敗:', e);
+                showToast('⚠️ 無法啟用 Face ID（請改用四位數密碼）');
+            }
+        };
+
+        window.triggerFaceIdLogin = async function() {
+            const u = appState.users[pinModalTarget];
+            if (!u || !u.faceIdCredId || !window.PublicKeyCredential) {
+                showToast('⚠️ 請使用四位數密碼解鎖');
+                return;
+            }
+            try {
+                const challenge = crypto.getRandomValues(new Uint8Array(32));
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        allowCredentials: [{
+                            id: base64ToBuf(u.faceIdCredId),
+                            type: 'public-key'
+                        }],
+                        userVerification: 'required',
+                        timeout: 60000
+                    }
+                });
+                if (assertion) {
+                    const target = pinModalTarget;
+                    closePinModal();
+                    completeLogin(target);
+                }
+            } catch (e) {
+                console.error('Face ID 驗證失敗:', e);
+                showToast('⚠️ Face ID 驗證未通過，請改輸入密碼');
+            }
+        };
+
+        // ==================== 主畫面儀表板與甜甜圈進度環 ====================
+        window.changeWeekOffset = function(delta) {
+            weekOffset += delta;
+            renderMainDashboard();
+        };
+
+        window.resetWeekOffset = function() {
+            weekOffset = 0;
+            renderMainDashboard();
+        };
+
+        function renderMainDashboard() {
+            if (!currentUserId) return;
+
+            const weekInfo = getTargetWeekInfo(weekOffset);
+            const assign = getZoneAssignments(weekInfo.rotationIndex);
+            const weekChecks = appState.checkIns[weekInfo.weekKey] || {};
+
+            const weekTitleEl = document.getElementById('header-week-title');
+            if (weekOffset === 0) {
+                weekTitleEl.textContent = `本週 (${weekInfo.dateRangeLabel})`;
+            } else {
+                const prefix = weekOffset > 0 ? `+${weekOffset}週` : `${weekOffset}週`;
+                weekTitleEl.textContent = `${prefix} (${weekInfo.dateRangeLabel})`;
+            }
+
+            const dayLabel = DAY_NAMES[Number(appState.admin.notifyDay)];
+            document.getElementById('reminder-status-pill').textContent = `每${dayLabel} ${appState.admin.notifyTime} 固定提醒`;
+
+            const userBadge = document.getElementById('current-user-badge');
+            const zonePill = document.getElementById('current-user-zone-pill');
+            const myProgressEl = document.getElementById('my-progress-text');
+
+            let totalTasksCount = 0;
+            let totalDoneCount = 0;
+            const userDoneCounts = { u1: 0, u2: 0, u3: 0 };
+
+            ZONES_META.forEach((zone) => {
+                const ownerId = assign[zone.id];
+                const zTasks = appState.tasks[zone.id] || [];
+                totalTasksCount += zTasks.length;
+
+                zTasks.forEach((task) => {
+                    if (weekChecks[task.id]) {
+                        totalDoneCount++;
+                        userDoneCounts[ownerId] = (userDoneCounts[ownerId] || 0) + 1;
+                    }
+                });
+            });
+
+            if (currentUserId === 'admin') {
+                userBadge.textContent = '👑 管理員';
+                zonePill.textContent = '可管理全區';
+                zonePill.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink bg-sunYellow';
+                myProgressEl.textContent = `${totalDoneCount} / ${totalTasksCount} 項`;
+            } else {
+                userBadge.textContent = getUserDisplayName(currentUserId);
+                const myZoneId = Object.keys(assign).find(z => assign[z] === currentUserId);
+                const myZoneMeta = ZONES_META.find(z => z.id === myZoneId);
+                const myZoneTasks = appState.tasks[myZoneId] || [];
+                const myDone = myZoneTasks.filter(t => weekChecks[t.id]).length;
+
+                zonePill.textContent = `負責：${myZoneMeta.icon} ${myZoneMeta.name}`;
+                zonePill.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink ${myZoneMeta.colorClass}`;
+                myProgressEl.textContent = `${myDone} / ${myZoneTasks.length} 項`;
+            }
+
+            updateDonutChart(totalTasksCount, totalDoneCount, userDoneCounts);
+            renderZoneCards(weekInfo, assign, weekChecks);
+        }
+
+        function updateDonutChart(totalTasks, totalDone, userDoneCounts) {
+            const circumference = 2 * Math.PI * 42; // ~263.89
+            const pct = totalTasks === 0 ? 0 : Math.round((totalDone / totalTasks) * 100);
+
+            document.getElementById('total-percent-text').textContent = `${pct}%`;
+            document.getElementById('donut-emoji').textContent = pct === 100 ? '🎉' : pct >= 50 ? '✨' : '🧹';
+
+            let accumulatedLen = 0;
+            ['u1', 'u2', 'u3'].forEach((uid) => {
+                const seg = document.getElementById(`donut-${uid}`);
+                const done = userDoneCounts[uid] || 0;
+                const segLen = totalTasks === 0 ? 0 : (done / totalTasks) * circumference;
+
+                seg.style.strokeDasharray = `${segLen} ${circumference}`;
+                seg.style.strokeDashoffset = `${-accumulatedLen}`;
+                accumulatedLen += segLen;
+            });
+        }
+
+        function renderZoneCards(weekInfo, assign, weekChecks) {
+            const container = document.getElementById('zones-container');
+            container.innerHTML = '';
+
+            ZONES_META.forEach((zone) => {
+                const ownerId = assign[zone.id];
+                const ownerUser = appState.users[ownerId];
+                const isMyZone = currentUserId === ownerId || currentUserId === 'admin';
+                const zTasks = appState.tasks[zone.id] || [];
+                const doneCount = zTasks.filter(t => weekChecks[t.id]).length;
+                const isAllDone = zTasks.length > 0 && doneCount === zTasks.length;
+
+                const card = document.createElement('section');
+                card.id = `zone-card-${zone.id}`;
+                card.className = `neo-card p-4 transition-all ${isMyZone && currentUserId !== 'admin' ? 'ring-4 ring-sunYellow/40' : ''}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between pb-3 border-b-2 border-ink">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-xl border-2 border-ink ${zone.colorClass} flex items-center justify-center text-xl">
+                                ${zone.icon}
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h2 class="text-base font-black text-ink">${zone.name}</h2>
+                                    ${isAllDone ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-mintGreen border border-ink">已完成 ✓</span>' : ''}
+                                </div>
+                                <p class="text-xs font-bold text-gray-600 mt-0.5">
+                                    負責人：<span class="font-black text-ink">${getUserDisplayName(ownerId)}</span>
+                                </p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black px-2.5 py-1 rounded-xl border-2 border-ink bg-[#FAF9F5]">
+                            ${doneCount} / ${zTasks.length}
+                        </span>
+                    </div>
+
+                    <div class="mt-3 space-y-2.5">
+                        ${zTasks.map((task) => {
+                            const record = weekChecks[task.id];
+                            if (record) {
+                                return `
+                                    <div class="p-2.5 rounded-xl border-2 border-ink bg-[#FAF9F5] flex items-center justify-between gap-2.5">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <span class="w-6 h-6 rounded-lg border-2 border-ink bg-mintGreen flex items-center justify-center text-xs font-black shrink-0">✓</span>
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-black text-ink truncate">${task.name}</p>
+                                                <p class="text-[10px] font-bold text-gray-500 truncate">
+                                                    ${record.byName} 打卡 · ${record.timeLabel}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button onclick="openPhotoLightbox('${zone.id}', '${task.id}')" class="shrink-0 flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-xl border-2 border-ink bg-white hover:bg-warmTint active:scale-95">
+                                            <img src="${record.photo}" alt="${task.name}" class="w-8 h-8 rounded-lg object-cover border border-ink">
+                                            <span class="text-[11px] font-black text-ink">看照片</span>
+                                        </button>
+                                    </div>
+                                `;
+                            } else {
+                                return `
+                                    <div class="p-2.5 rounded-xl border-2 border-ink bg-white flex items-center justify-between gap-2.5">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <span class="w-6 h-6 rounded-lg border-2 border-ink bg-gray-100 flex items-center justify-center text-xs font-black text-gray-400 shrink-0">○</span>
+                                            <p class="text-sm font-black text-ink truncate">${task.name}</p>
+                                        </div>
+                                        ${isMyZone ? `
+                                            <button onclick="triggerTaskPhotoCheckIn('${zone.id}', '${task.id}')" class="shrink-0 px-3 py-1.5 rounded-xl border-2 border-ink ${zone.colorClass} text-ink font-black text-xs flex items-center gap-1 active:scale-95">
+                                                <span>📷</span> 拍照打卡
+                                            </button>
+                                        ` : `
+                                            <span class="shrink-0 text-[11px] font-bold text-gray-400 px-2.5 py-1 rounded-lg bg-gray-100">
+                                                待 ${ownerUser.baseName} 完成
+                                            </span>
+                                        `}
+                                    </div>
+                                `;
+                            }
+                        }).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.scrollToMyZone = function() {
+            if (!currentUserId || currentUserId === 'admin') {
+                showToast('請直接在下方各區點擊「📷 拍照打卡」');
+                return;
+            }
+            const weekInfo = getTargetWeekInfo(weekOffset);
+            const assign = getZoneAssignments(weekInfo.rotationIndex);
+            const myZoneId = Object.keys(assign).find(z => assign[z] === currentUserId);
+            const el = document.getElementById(`zone-card-${myZoneId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+
+        // ==================== 拍照壓縮與即時打卡寫入（解決照片跳掉 & 容量上限） ====================
+        window.triggerTaskPhotoCheckIn = function(zoneId, taskId) {
+            pendingTaskForPhoto = { zoneId, taskId };
+            const input = document.getElementById('camera-input');
+            input.value = '';
+            input.click();
+        };
+
+        window.handlePhotoSelected = async function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !pendingTaskForPhoto) return;
+
+            const { zoneId, taskId } = pendingTaskForPhoto;
+            pendingTaskForPhoto = null;
+
+            showToast('📸 正在處理並上傳照片...');
+
+            try {
+                const compressedDataUrl = await compressImageToDataUrl(file, 420, 0.55);
+                const weekInfo = getTargetWeekInfo(weekOffset);
+                if (!appState.checkIns[weekInfo.weekKey]) {
+                    appState.checkIns[weekInfo.weekKey] = {};
+                }
+
+                const now = new Date();
+                const timeLabel = `${DAY_NAMES[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                // 先立即更新本機畫面狀態，確保照片馬上顯示不跳掉
+                appState.checkIns[weekInfo.weekKey][taskId] = {
+                    photo: compressedDataUrl,
+                    byUserId: currentUserId,
+                    byName: getUserDisplayName(currentUserId),
+                    timeLabel
+                };
+
+                renderMainDashboard();
+                await saveState();
+                showToast('✅ 拍照打卡成功並已同步！');
+            } catch (err) {
+                console.error('拍照上傳失敗:', err);
+                showToast('⚠️ 照片處理失敗，請再試一次');
+            }
+        };
+
+        function compressImageToDataUrl(file, maxWidth = 420, quality = 0.55) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== 照片放大檢視 & 取消打卡 ====================
+        window.openPhotoLightbox = function(zoneId, taskId) {
+            const weekInfo = getTargetWeekInfo(weekOffset);
+            const weekChecks = appState.checkIns[weekInfo.weekKey] || {};
+            const record = weekChecks[taskId];
             if (!record) return;
 
             const zoneMeta = ZONES_META.find(z => z.id === zoneId);
-            const taskObj = (appState.tasks[zoneId] || []).find(t => t.id === taskId);
-            const weekInfo = getTargetWeekInfo(weekOffset);
-            const assignments = getZoneAssignments(weekInfo.rotationIndex);
-            const ownerId = assignments[zoneId];
-            const canDelete = currentUserId === ownerId || currentUserId === 'admin';
+            const task = (appState.tasks[zoneId] || []).find(t => t.id === taskId);
 
-            document.getElementById('lightbox-title').textContent = `${zoneMeta.icon} ${zoneMeta.name} - ${taskObj ? taskObj.name : ''}`;
-            document.getElementById('lightbox-meta').textContent = `由 ${getUserDisplayName(record.byUserId || ownerId)} 打卡於 ${record.timestamp}`;
+            document.getElementById('lightbox-title').textContent = `${zoneMeta ? zoneMeta.name : ''} - ${task ? task.name : ''}`;
+            document.getElementById('lightbox-meta').textContent = `由 ${record.byName} 打卡於 ${record.timeLabel}`;
             document.getElementById('lightbox-img').src = record.photo;
 
             const actionsEl = document.getElementById('lightbox-actions');
+            const canDelete = currentUserId === 'admin' || currentUserId === record.byUserId;
             if (canDelete) {
                 actionsEl.innerHTML = `
-                    <button onclick="deleteCheckInRecord('${weekKey}', '${taskId}')" class="px-3 py-1.5 rounded-xl border-2 border-ink bg-softCoral text-white font-black text-xs active:scale-95">
-                        🗑️ 取消這次打卡
+                    <button onclick="deleteCheckInRecord('${taskId}')" class="px-3.5 py-2 rounded-xl border-2 border-ink bg-softCoral text-white font-black text-xs active:scale-95">
+                        🗑️ 刪除照片並取消打卡
                     </button>
                 `;
             } else {
@@ -734,22 +1287,78 @@
             }
 
             document.getElementById('photo-lightbox').classList.remove('hidden');
-        }
+        };
 
         window.closePhotoLightbox = function() {
             document.getElementById('photo-lightbox').classList.add('hidden');
-        }
+        };
 
-        window.deleteCheckInRecord = async function(weekKey, taskId) {
-            if (appState.checkIns[weekKey]) {
-                delete appState.checkIns[weekKey][taskId];
-                await saveState();
-                closePhotoLightbox();
-                renderMainDashboard();
-                showToast('已取消該項打卡紀錄');
+        window.deleteCheckInRecord = async function(taskId) {
+            const weekInfo = getTargetWeekInfo(weekOffset);
+            if (appState.checkIns[weekInfo.weekKey]) {
+                delete appState.checkIns[weekInfo.weekKey][taskId];
             }
-        }
+            closePhotoLightbox();
+            renderMainDashboard();
+            await saveState();
+            showToast('🗑️ 已取消該項打卡');
+        };
 
+        // ==================== 個人設定彈窗 ====================
+        window.openUserSettingsModal = function() {
+            if (!currentUserId || currentUserId === 'admin') return;
+            const u = appState.users[currentUserId];
+
+            document.getElementById('setting-nickname-input').value = u.nickname || '';
+            document.getElementById('setting-pin-toggle').checked = !!u.usePin;
+            document.getElementById('setting-pin-input').value = u.pin || '';
+            togglePinInputArea();
+
+            const faceDesc = document.getElementById('faceid-status-desc');
+            faceDesc.textContent = u.faceIdCredId
+                ? '✅ 已綁定此手機的 Face ID 解鎖'
+                : '點擊右側綁定本機生物辨識';
+
+            document.getElementById('user-settings-modal').classList.remove('hidden');
+        };
+
+        window.closeUserSettingsModal = function() {
+            document.getElementById('user-settings-modal').classList.add('hidden');
+        };
+
+        window.togglePinInputArea = function() {
+            const checked = document.getElementById('setting-pin-toggle').checked;
+            const box = document.getElementById('setting-pin-box');
+            if (checked) {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        };
+
+        window.saveUserSettings = async function() {
+            if (!currentUserId || currentUserId === 'admin') return;
+            const u = appState.users[currentUserId];
+
+            const usePin = document.getElementById('setting-pin-toggle').checked;
+            const pinVal = document.getElementById('setting-pin-input').value.trim();
+
+            if (usePin && !/^\d{4}$/.test(pinVal)) {
+                showToast('⚠️ 四位數密碼必須輸入 4 個數字');
+                return;
+            }
+
+            u.nickname = document.getElementById('setting-nickname-input').value.trim();
+            u.usePin = usePin;
+            u.pin = usePin ? pinVal : '';
+
+            await saveState();
+            closeUserSettingsModal();
+            renderMainDashboard();
+            showToast('✅ 個人設定已儲存！');
+        };
+
+        // ==================== 管理員後台彈窗 ====================
         window.openAdminPanelModal = function() {
             document.getElementById('admin-notify-day').value = appState.admin.notifyDay;
             document.getElementById('admin-notify-time').value = appState.admin.notifyTime;
@@ -759,11 +1368,11 @@
 
             renderAdminTasksList();
             document.getElementById('admin-panel-modal').classList.remove('hidden');
-        }
+        };
 
         window.closeAdminPanelModal = function() {
             document.getElementById('admin-panel-modal').classList.add('hidden');
-        }
+        };
 
         function renderAdminTasksList() {
             const container = document.getElementById('admin-tasks-list');
@@ -803,7 +1412,7 @@
             renderAdminTasksList();
             renderMainDashboard();
             showToast(`✅ 已新增「${name}」並同步`);
-        }
+        };
 
         window.adminRemoveTask = async function(zoneId, taskId) {
             if (appState.tasks[zoneId].length <= 1) {
@@ -815,7 +1424,7 @@
             renderAdminTasksList();
             renderMainDashboard();
             showToast('🗑️ 已移除該細項');
-        }
+        };
 
         window.resetCurrentWeekChecks = async function() {
             const weekInfo = getTargetWeekInfo(weekOffset);
@@ -823,7 +1432,7 @@
             await saveState();
             renderMainDashboard();
             showToast('🔄 已清空本週所有打卡紀錄');
-        }
+        };
 
         window.saveAdminSettings = async function() {
             const newPin = document.getElementById('admin-pin-input').value.trim();
@@ -842,8 +1451,9 @@
             closeAdminPanelModal();
             renderMainDashboard();
             showToast('👑 管理員設定已全部儲存並同步！');
-        }
+        };
 
+        // ==================== 提醒與行事曆彈窗 ====================
         window.openReminderModal = function() {
             const dayLabel = DAY_NAMES[Number(appState.admin.notifyDay)];
             document.getElementById('reminder-modal-schedule').textContent =
@@ -851,11 +1461,11 @@
             document.getElementById('reminder-modal-message').textContent =
                 `「${appState.admin.notifyMessage}」`;
             document.getElementById('reminder-modal').classList.remove('hidden');
-        }
+        };
 
         window.closeReminderModal = function() {
             document.getElementById('reminder-modal').classList.add('hidden');
-        }
+        };
 
         window.downloadIphoneCalendarReminder = function() {
             const targetDay = Number(appState.admin.notifyDay);
@@ -898,7 +1508,7 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast('📅 已產生每週提醒，請點「加入行事曆」');
-        }
+        };
 
         window.requestBrowserNotification = async function() {
             if (!('Notification' in window)) {
@@ -914,8 +1524,9 @@
             } else {
                 showToast('⚠️ 通知權限未開啟，建議直接加入 iPhone 行事曆');
             }
-        }
+        };
 
+        // ==================== 輪值總表彈窗 ====================
         window.openScheduleOverviewModal = function() {
             const listEl = document.getElementById('schedule-preview-list');
             listEl.innerHTML = '';
@@ -947,12 +1558,13 @@
             }
 
             document.getElementById('schedule-modal').classList.remove('hidden');
-        }
+        };
 
         window.closeScheduleOverviewModal = function() {
             document.getElementById('schedule-modal').classList.add('hidden');
-        }
+        };
 
+        // ==================== Toast 提示工具 ====================
         let toastTimer = null;
         function showToast(msg) {
             const toast = document.getElementById('toast');
@@ -968,6 +1580,7 @@
             }, 2600);
         }
 
+        // ==================== 啟動初始化 ====================
         window.onload = function () {
             renderLoginButtons();
             initFirebaseRealtimeListener();
