@@ -1287,6 +1287,7 @@
                 const timeLabel = `${DAY_NAMES[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
                 const photoId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
 
+                // 確保同時存入記憶體與快取
                 localPhotoCache[photoId] = compressedDataUrl;
                 saveLocalPhotoCache();
 
@@ -1298,6 +1299,7 @@
                     timeLabel
                 };
 
+                // 立即更新畫面上渲染
                 renderMainDashboard();
                 await saveState();
                 showToast('✅ 拍照打卡成功！');
